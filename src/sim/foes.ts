@@ -1,6 +1,6 @@
 // Those who live down there. Everybody warns before a blow: the wind-up is what the player reads.
 import { TAU, clamp, dist, lerp, segDist, turn, wrap } from '../core/math.js';
-import type { FoeDef } from './defs.js';
+import { MI, type FoeDef } from './defs.js';
 import { bossStep } from './boss.js';
 import { radius } from './golem.js';
 import { DT, type World } from './world.js';
@@ -18,7 +18,8 @@ export function foesStep(w: World): void {
     /* pushed around */ if (f.vx || f.vy) { const k = Math.exp(-DT * 6.5); f.x += f.vx * DT; f.y += f.vy * DT; f.vx *= k; f.vy *= k; if (Math.abs(f.vx) + Math.abs(f.vy) < 0.05) f.vx = f.vy = 0; }
     if ((f.ice > 0 || f.stun > 0) && f.z > 0 && D.ai !== 'boss') f.z = Math.max(0, f.z - DT * 6); if (f.ice > 0) { f.ice -= DT; if (f.st === 6) { f.st = 3; f.t = 0; } wall(w, f); continue; } if (f.stun > 0) { f.stun -= DT; if ((f.st === 2 || f.st === 6) && D.ai !== 'boss') { f.st = 1; f.t = 0; } wall(w, f); continue; } if (D.ai === 'boss') { bossStep(w, f); wall(w, f); continue; }
     let tx = g.x, ty = g.y, hot = g.st !== 'mrtvy' && !calm; for (const p of decoy) if (p.k === 'druh' ? (f.id & 1) === 0 && dist(p.x, p.y, f.x, f.y) < 4.5 : dist(p.x, p.y, f.x, f.y) < 7.5) { tx = p.x; ty = p.y; } const dx = tx - f.x, dy = ty - f.y, d = Math.sqrt(dx * dx + dy * dy) || 1e-3, sl = f.slowT > 0 ? 1 - f.slow : 1, sp = D.sp * sl * (f.el ? 0.92 : 1) * (w.mod.has('zurivi') ? 1.2 : 1); f.cd -= DT * sl; if ((T + f.id * 7) % 14 === 0) f.sees = d < 14 && C.sees(f.x, f.y, tx, ty, 0.2);
-    if (D.ai === 'hnizdo') { if (hot && f.cd <= 0 && F.length < 40) { f.cd = 4.2; const a = w.R.range(0, TAU); f.flash = 0.5; const k = w.region.foes[0][0], n = w.spawn(k, f.x + Math.cos(a) * 1.1, f.y + Math.sin(a) * 1.1, 0); w.say('vylez', n.x, n.y, 0.3, 0, k); } continue; }
+    if (D.ai === 'prcha') { flee(w, f); wall(w, f); continue; }
+    if (D.ai === 'hnizdo') { if (hot && f.cd <= 0 && F.length < 40) { f.cd = 4.2; const a = w.R.range(0, TAU); f.flash = 0.5; const k = w.pool[0][0], n = w.spawn(k, f.x + Math.cos(a) * 1.1, f.y + Math.sin(a) * 1.1, 0); w.say('vylez', n.x, n.y, 0.3, 0, k); } continue; }
     if (f.el > 1 && hot) { if (f.el === 2) { if ((T + f.id) % 34 === 0 && f.st === 1) w.zone('ohen', f.x, f.y, 0.85, 2.4, 11 * w.dmgK, false); } else if (f.el === 5) { if ((T + f.id) % 12 === 0) for (const o of F) if (o !== f && !o.dead && o.el === 0 && dist(o.x, o.y, f.x, f.y) < 6) { o.hop = 1.35; o.guard = 2e6 + T + 20; } } else if (f.el === 6 && (T + f.id) % 165 === 0 && d < 13) { const X = g.x + g.vx * 0.35, Y = g.y + g.vy * 0.35, D0 = 15 * w.dmgK; w.tele.push({ k: 'kruh', x: X, y: Y, a: 0, r: 1.7, w: 0, t: 0, t0: 0.85, id: f.id }); w.after(0.85, () => { w.say('hrom', X, Y); if (g.inv <= 0 && dist(g.x, g.y, X, Y) < 1.7 + gr * 0.5) w.hurt(D0, X, Y); }); } }
     if (D.tr) { if (D.tr === 'duch') { const on = f.st === 1 && d > 1.6 && (T + f.id * 53) % 260 < 110; f.fade = clamp(f.fade + (on ? DT : -DT) * 3.4, 0, 1); } else if (D.tr === 'stopa') { if ((T + f.id) % 26 === 0 && hot && f.st === 1) w.zone('ohen', f.x, f.y, 0.62, 2.1, 9 * w.dmgK, false); } else if (D.tr === 'socha' && !f.n) { /* a statue until somebody comes near */ if (f.t > 7 || d < 4.4 || f.hp < f.mhp || f.el) { f.n = 1; f.t = 0; f.cd = 0.35; w.say('probudil', f.x, f.y, f.size); } else { wall(w, f); continue; } } }
     if (f.guard > 1e6 && T > f.guard - 2e6) { f.guard = 0; f.hop = 0; }
@@ -41,6 +42,11 @@ export function foesStep(w: World): void {
 const JUMPR = 1.15;
 /** Shots that go in a straight line: half width and length of the warning. */
 const LINE: Record<string, [number, number]> = { kula: [0.22, 17], koule_d: [0.5, 18], paprsek: [0.5, 12] };
+/** The goblin with the sack: always away from the golem, and after a while under the ground. */
+function flee(w: World, f: Foe): void {
+  const g = w.g, C = w.cave; if (f.t > 17 || w.phase !== 'boj') { f.dead = true; w.say('zavrta', f.x, f.y, f.size, 0, f.k); return; } if (f.flash > 0.95 && w.R.chance(0.5) && f.m < 14) { f.m++; w.spill(w.R.chance(0.86) ? MI[w.region.metal] : MI.granat, f.x, f.y, 1); } if ((w.tick + f.id) % 9 === 0) { let ba = f.a, bv = -99; const away = Math.atan2(f.y - g.y, f.x - g.x), d = dist(f.x, f.y, g.x, g.y); for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU + 0.1, r = C.reach(f.x, f.y, Math.cos(a), Math.sin(a), 5, 0.4), v = Math.cos(a - away) * (d < 5 ? 3 : 1.2) + r * 0.7 + Math.cos(a - f.a) * 0.9; if (v > bv) { bv = v; ba = a; } } f.tx = Math.cos(ba); f.ty = Math.sin(ba); }
+  const sl = f.slowT > 0 ? 1 - f.slow * 0.8 : 1, v = f.d.sp * sl * (dist(f.x, f.y, g.x, g.y) > 7 ? 0.55 : 1); f.x += f.tx * v * DT; f.y += f.ty * v * DT; f.walk += v * DT; f.a = turn(f.a, Math.atan2(f.ty, f.tx), DT * 12);
+}
 /** Whom the healer should help. */
 function wounded(w: World, me: Foe): Foe | null { let b: Foe | null = null, bk = 0.86; for (const f of w.foes) { if (f === me || f.dead || !f.st || f.d.ai === 'hnizdo' || dist(f.x, f.y, me.x, me.y) > 9) continue; const k = f.hp / f.mhp; if (k < bk) { bk = k; b = f; } } return b; }
 /** Digs under the ground towards the golem and bursts out below him. */

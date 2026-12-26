@@ -10,7 +10,7 @@ import { emblem } from './pics.js';
 export const today = (): string => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const RISK = ['Snadná', 'Přiměřená', 'Těžká', 'Šílená'];
 export const risk = (P: number, m: Mission): number => { const k = P / fairPower(m.hour, m.floors); return k >= 1.3 ? 0 : k >= 0.92 ? 1 : k >= 0.68 ? 2 : 3; };
-const KIND: Record<MisKind, string> = { tezba: 'tezba', hnizda: 'hnizda', obrana: 'pec', lov: 'pan' };
+const KIND: Record<MisKind, string> = { tezba: 'tezba', hnizda: 'hnizda', obrana: 'pec', lov: 'pan', straz: 'silni', vozik: 'vozik', propast: 'propast' };
 export function missions(B: Base): HTMLElement[] {
   const { s, P, R } = B.c, i = s.at.reg, G = REGIONS[i], lo = BASEH[i], h0 = Math.min(s.hour, Math.max(lo, s.at.hour)); s.at.hour = h0; const L = offers(s, i, R), pow = totalPower(worn(s)), day = today(), D = daily(s, day);
   const step = (d: number): void => { if (d > 0 && h0 >= s.hour) { B.say(`${hourName(h0 + 1)} se otevře, až v téhle dokončíš výpravu`); return; } if (d < 0 && h0 <= lo) { B.say(lo > 1 ? `Do kraje ${G.n} se chodí nejdřív ve ${lo}. hodině` : 'Dřív už to nejde'); return; } s.at.hour = Math.min(s.hour, Math.max(lo, h0 + d)); B.c.save(); B.draw(); };

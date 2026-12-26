@@ -94,22 +94,22 @@ export function loadout(on: (Item | null)[], perm: Partial<Record<keyof Stats, n
 }
 export const totalPower = (on: (Item | null)[]): number => on.reduce((a, i) => a + (i ? power(i) : 0), 0);
 /** Strength that makes a mission at this hour fair. */
-export const fairPower = (hour: number, floors: number): number => Math.round((30 + 40 * (hour - 1) + 2.9 * (hour - 1) ** 2) * (0.85 + 0.03 * floors));
+export const fairPower = (hour: number, floors: number): number => Math.round((30 + 40 * (hour - 1) + 2.9 * (hour - 1) ** 2) * (0.85 + 0.03 * Math.min(8, floors)));
 
 /* ───────────── chances ───────────── */
 /** Odds of the five rarities; `luck` 1 = plain. */
-export function odds(luck: number): number[] { const e = 1.6 * (luck - 1), w = [100, 26 * (1 + e * 0.55), 5.2 * (1 + e), 0.55 * (1 + e * 1.7), 0.03 * (1 + e * 2.6)], s = w.reduce((a, b) => a + b, 0); w[0] = Math.max(18, 100 - e * 13); const t = s - 100 + w[0]; return w.map(x => x / t); }
+export function odds(luck: number): number[] { const e = 1.6 * (luck - 1), w = [100, 26 * (1 + e * 0.55), 5.2 * (1 + e), 0.55 * (1 + e * 1.7), 0.03 * (1 + e * 2.6)], L = clamp((luck - 1.3) / 0.5, 0, 1); /* the best things only fall deep down */ w[4] *= L; w[0] = Math.max(18, 100 - e * 13); const t = w.reduce((a, b) => a + b, 0); return w.map(x => x / t); }
 export const rollRar = (R: Rng, luck: number, min: Rar = 0): Rar => Math.max(min, R.weigh(odds(luck))) as Rar;
 /** How well a mission pays in rarity. */
-export const missionLuck = (m: Mission): number => 1 + 0.06 * (m.hour - 1) + (m.floors <= 3 ? 0 : m.floors <= 5 ? 0.25 : 0.7) + (m.kind === 'lov' ? 0.5 : 0) + m.mods.reduce((a, k) => a + (MODS[k]?.loot ?? 0), 0);
+export const missionLuck = (m: Mission): number => 1 + 0.06 * (m.hour - 1) + (m.floors <= 3 ? 0 : m.floors <= 5 ? 0.25 : 0.7) + (m.kind === 'lov' ? 0.5 : m.kind === 'propast' ? 0.3 : 0) + m.mods.reduce((a, k) => a + (MODS[k]?.loot ?? 0), 0);
 export interface Chance { k: string; p: number }
 const hsh = (n: number): number => { const R = new Rng(n); return R.next(); };
 /** Items this very mission can give, with the chance of each. Known before setting out. */
 export function dropTable(m: Mission): Chance[] {
-  const set = REG_SET[m.region] ?? REG_SET[Math.floor(hsh(m.seed + 7) * 7)], my = REG_MYTH[m.region], lov = m.kind === 'lov', sl = ['hlava', 'trup', 'pesti', 'nohy', 'srdce'], a = Math.floor(hsh(m.seed) * 5), b = (a + 1 + Math.floor(hsh(m.seed + 1) * 4)) % 5, len = m.floors <= 3 ? 0.62 : m.floors <= 5 ? 1 : 1.6, hr = 1 + 0.02 * (m.hour - 1), o: Chance[] = [{ k: `${sl[a]}_${set}`, p: 0.3 * len * hr }, { k: `${sl[b]}_${set}`, p: 0.22 * len * hr }];
-  if (my && (m.myth || lov)) o.push({ k: `${sl[Math.floor(hsh(m.seed + 3) * 5)]}_${my}`, p: (lov ? 0.3 : 0.15) * len * hr }); const T = LOOSE.filter(q => q.region <= m.region); for (let i = 0; i < (m.floors > 5 ? 2 : 1) && T.length; i++) { const q = T.splice(Math.floor(hsh(m.seed + 2 + i * 5) * T.length), 1)[0]; o.push({ k: q.id, p: 0.15 * len * hr }); }
-  const U = B.filter(q => q.id.startsWith('u_') && q.region === m.region); if (U.length && lov) o.push({ k: U[Math.floor(hsh(m.seed + 4) * U.length)].id, p: Math.min(0.6, 0.14 * hr) }); return o.map(c => ({ k: c.k, p: Math.min(0.9, c.p) }));
+  const set = REG_SET[m.region] ?? REG_SET[Math.floor(hsh(m.seed + 7) * 7)], my = REG_MYTH[m.region], lov = m.kind === 'lov', sl = ['hlava', 'trup', 'pesti', 'nohy', 'srdce'], a = Math.floor(hsh(m.seed) * 5), b = (a + 1 + Math.floor(hsh(m.seed + 1) * 4)) % 5, len = m.kind === 'propast' ? 1 : m.floors <= 3 ? 0.62 : m.floors <= 5 ? 1 : 1.6, hr = 1 + 0.02 * (m.hour - 1), o: Chance[] = [{ k: `${sl[a]}_${set}`, p: 0.3 * len * hr }, { k: `${sl[b]}_${set}`, p: 0.22 * len * hr }];
+  if (my && (m.myth || lov || m.kind === 'propast')) o.push({ k: `${sl[Math.floor(hsh(m.seed + 3) * 5)]}_${my}`, p: (lov ? 0.3 : 0.15) * len * hr }); const T = LOOSE.filter(q => q.region <= m.region); for (let i = 0; i < (m.floors > 5 ? 2 : 1) && T.length; i++) { const q = T.splice(Math.floor(hsh(m.seed + 2 + i * 5) * T.length), 1)[0]; o.push({ k: q.id, p: 0.15 * len * hr }); }
+  const U = B.filter(q => q.id.startsWith('u_') && q.region === m.region); if (U.length && (lov || m.kind === 'propast')) o.push({ k: U[Math.floor(hsh(m.seed + 4) * U.length)].id, p: Math.min(0.6, 0.14 * hr) }); return o.map(c => ({ k: c.k, p: Math.min(0.9, c.p) }));
 }
 /** Chances of rare stones on a mission. */
-export function gemChance(m: Mission): Chance[] { const h = m.hour, len = m.floors / 5, boss = m.kind === 'lov'; return [{ k: 'granat', p: Math.min(1, 0.7 + 0.1 * m.floors) }, { k: 'vltavin', p: Math.min(1, (boss ? 0.55 : 0.04) + 0.035 * Math.max(0, h - 2) * len) }, { k: 'lapis', p: Math.min(1, h < 7 ? 0 : (boss ? 0.2 : 0.01) + 0.025 * (h - 7) * len) }].filter(c => c.p > 0.005); }
+export function gemChance(m: Mission): Chance[] { const h = m.hour, len = Math.min(3, m.floors / 5), boss = m.kind === 'lov'; return [{ k: 'granat', p: Math.min(1, 0.7 + 0.1 * m.floors) }, { k: 'vltavin', p: Math.min(1, (boss ? 0.55 : 0.04) + 0.035 * Math.max(0, h - 2) * len) }, { k: 'lapis', p: Math.min(1, h < 7 ? 0 : (boss ? 0.2 : 0.01) + 0.025 * (h - 7) * len) }].filter(c => c.p > 0.005); }
 void MI; void RAR; void REGIONS;

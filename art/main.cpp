@@ -4,6 +4,9 @@
 #if __has_include("vybava.h")
 #include "vybava.h"
 #endif
+#if __has_include("bajne.h")
+#include "bajne.h"
+#endif
 #if __has_include("kraje.h")
 #include "kraje.h"
 #endif

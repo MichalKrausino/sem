@@ -3,7 +3,7 @@ import { Rng, clamp, dist, hash, lerp } from '../core/math.js';
 
 export const CELL = 0.5;
 export interface Spot { x: number; y: number; a: number; r: number }
-export interface Prop { k: string; x: number; y: number; a: number; s: number; r: number; hp: number; id: number; hit: number; solid: boolean; light?: number; /** ore vein: material, pieces left, pieces at the start, strength at the start */ m?: number; left?: number; full?: number; max?: number }
+export interface Prop { k: string; x: number; y: number; a: number; s: number; r: number; hp: number; id: number; hit: number; solid: boolean; light?: number; /** ore vein: material, pieces left, pieces at the start, strength at the start */ m?: number; left?: number; full?: number; max?: number; /** what is inside */ what?: string }
 export type Shape = 'sin' | 'dvoj' | 'prsten' | 'chodba' | 'kriz' | 'arena' | 'dilna';
 interface Blob { x: number; y: number; rx: number; ry: number }
 const vn = (x: number, y: number, s: number): number => { const X = Math.floor(x), Y = Math.floor(y); let a = x - X, b = y - Y; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); const h = (i: number, j: number): number => hash(i * 7919 + j * 104729, s); return lerp(lerp(h(X, Y), h(X + 1, Y), a), lerp(h(X, Y + 1), h(X + 1, Y + 1), a), b); };

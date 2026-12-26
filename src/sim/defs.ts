@@ -27,7 +27,7 @@ export const MATS: Mat[] = [
 export const MI: Record<string, number> = Object.fromEntries(MATS.map((m, i) => [m.id, i]));
 
 /* ───────────── inhabitants ───────────── */
-export interface FoeDef { k: string; n: string; hp: number; sp: number; r: number; h: number; dmg: number; reach: number; wind: number; rec: number; xp: number; cost: number; mass: number; ai: 'honi' | 'strili' | 'vali' | 'hnizdo' | 'boss' | 'leti' | 'skoc' | 'podzem' | 'leci' | 'bubnuje'; /** what is special about it */ tr?: 'vstane' | 'deli' | 'stit' | 'duch' | 'stopa' | 'socha'; /** size of the figure */ vel?: number; /** how many come together */ pack?: number; /** height of the jump */ up?: number; /** flies over things */ fly?: boolean; range?: number; shot?: string; drop?: [string, number][]; from?: number; txt: string }
+export interface FoeDef { k: string; n: string; hp: number; sp: number; r: number; h: number; dmg: number; reach: number; wind: number; rec: number; xp: number; cost: number; mass: number; ai: 'honi' | 'strili' | 'vali' | 'hnizdo' | 'boss' | 'leti' | 'skoc' | 'podzem' | 'leci' | 'bubnuje' | 'prcha'; /** what is special about it */ tr?: 'vstane' | 'deli' | 'stit' | 'duch' | 'stopa' | 'socha'; /** size of the figure */ vel?: number; /** how many come together */ pack?: number; /** height of the jump */ up?: number; /** flies over things */ fly?: boolean; range?: number; shot?: string; drop?: [string, number][]; from?: number; txt: string }
 const F = (k: string, n: string, o: Partial<FoeDef> & { hp: number; sp: number; r: number; dmg: number }): FoeDef => ({ k, n, h: 1, reach: 1.1, wind: 0.42, rec: 0.6, xp: 1, cost: 1, mass: 1, ai: 'honi', txt: '', ...o });
 export const FOES: Record<string, FoeDef> = Object.fromEntries([
   F('krysa', 'Sklepní krysa', { hp: 15, sp: 4.5, r: 0.32, h: 0.5, dmg: 5, reach: 1.0, wind: 0.26, rec: 0.45, xp: 1, cost: 1, mass: 0.5, pack: 4, txt: 'Rychlá a nikdy sama.' }),
@@ -37,6 +37,7 @@ export const FOES: Record<string, FoeDef> = Object.fromEntries([
   F('chrlic', 'Chrlič', { hp: 42, sp: 3.1, r: 0.45, h: 1.3, dmg: 10, reach: 8.5, range: 8.5, wind: 0.55, rec: 1.7, xp: 3, cost: 3.6, mass: 1.2, ai: 'leti', shot: 'voda', drop: [['kamen', 0.9]], from: 2, fly: true, txt: 'Létá a plive ledovou vodu.' }),
   F('kolecko', 'Orlojní kolo', { hp: 66, sp: 2.4, r: 0.55, h: 1.05, dmg: 18, reach: 9, range: 9, wind: 0.75, rec: 1.2, xp: 4, cost: 4.4, mass: 2, ai: 'vali', drop: [['zelezo', 0.9], ['zelezo', 0.4]], from: 2, txt: 'Utržené z orloje. Rozjede se po přímce a zastaví ho jen zeď.' }),
   F('hnizdo', 'Krysí hnízdo', { hp: 190, sp: 0, r: 0.95, h: 1, dmg: 0, xp: 8, cost: 0, mass: 99, ai: 'hnizdo', txt: 'Dokud stojí, lezou z něj krysy.' }),
+  F('skritek', 'Zlatý skřítek', { hp: 120, sp: 5.3, r: 0.4, h: 1.2, dmg: 0, xp: 10, cost: 0, mass: 1.4, ai: 'prcha', drop: [['*', 1], ['*', 1], ['granat', 1], ['granat', 0.5]], txt: 'Má plný pytel a utíká. Kdo ho chytí, ten si nechá všechno.' }),
   F('hnizdo_kutna', 'Netopýří sluj', { hp: 190, sp: 0, r: 0.95, h: 1, dmg: 0, xp: 8, cost: 0, mass: 99, ai: 'hnizdo', txt: 'Dokud stojí, vyletují z ní netopýři.' }),
   F('hnizdo_krkonose', 'Vlčí doupě', { hp: 200, sp: 0, r: 0.95, h: 1, dmg: 0, xp: 8, cost: 0, mass: 99, ai: 'hnizdo', txt: 'Vlci se do něj vracejí spát a z něj vybíhají lovit.' }),
   F('hnizdo_cinovec', 'Krabice s vojáčky', { hp: 200, sp: 0, r: 0.95, h: 1, dmg: 0, xp: 8, cost: 0, mass: 99, ai: 'hnizdo', txt: 'Na víku stojí 50 kusů. Uvnitř je jich víc.' }),
@@ -190,26 +191,34 @@ export const REGIONS: Region[] = [
   { id: 'jedova', n: 'Jedová hora', sub: 'Rumělkové doly u Hořovic', planet: 'Merkur', sign: '☿', metal: 'rtut', tr: 'strep', boss: 'rtutnik', foes: [['kapka', 4.6], ['pavouk', 3], ['travic', 1.5], ['zrcadlak', 1.4]], props: [['krapnik', 5], ['alembik', 2], ['sud', 2], ['sut', 2]], lights: ['krystal_j', 'svice'], look: { floor: 'jedova_a', wall: 'jedova_w', amb: 0x2a1c3c, fog: 0x1a1026, key: 0xffa45c, dust: 0xd8a0ff, wallH: 2.9, tint: 0xfff2fa, mist: [0.36, 1.2, 0.014, 1.3], beam: { c: 0xc884ff, n: 2, r: 0.95, k: 0.62, dx: -0.36, dz: -0.36, bars: 0 }, lo: [1.0, 0.88, 1.16], hi: [1.04, 0.98, 1.0] }, txt: 'Tekuté stříbro si pamatuje každého, kdo se do něj podíval.' },
   { id: 'brezove', n: 'Březové Hory', sub: 'Nejhlubší šachta pod Příbramí', planet: 'Saturn', sign: '♄', metal: 'olovo', tr: 'zub', boss: 'pozirac', foes: [['duch', 4], ['macarat', 3.4], ['vrtak', 1.6], ['olovenec', 1.5], ['lampar', 1]], props: [['vzpera', 2.6], ['d_vozik', 2], ['bedna', 3], ['sud', 2.4], ['sut', 4], ['kolovelke', 0.7]], lights: ['lucerna', 'pochoden'], look: { floor: 'brezove_a', wall: 'brezove_w', amb: 0x172436, fog: 0x0c141f, key: 0xffa45c, dust: 0x90b8e0, wallH: 2.9, tint: 0xf0f6ff, mist: [0.28, 0.85, 0.018, 1.1], beam: { c: 0xffd294, n: 1, r: 0.9, k: 0.5, dx: 0.1, dz: -0.16, bars: 0 }, lo: [0.85, 0.95, 1.16], hi: [1.06, 1.0, 0.93] }, txt: 'Tisíc metrů pod zemí se čas zastavil spolu s výtahem.' },
   { id: 'jilove', n: 'Jílové', sub: 'Zlaté síně Rudolfa II.', planet: 'Slunce', sign: '☉', metal: 'zlato', tr: 'pecetc', boss: 'lev', foes: [['brouk', 5], ['zlatokop', 3.2], ['plamenec', 1.8], ['knez', 1.4], ['zlatak', 1.4]], props: [['vaza', 4], ['sloup_z', 3], ['zlato_h', 2], ['truhlice', 0], ['socha', 1.4]], lights: ['ohniste', 'pochoden'], look: { floor: 'jilove_a', wall: 'jilove_w', amb: 0x262030, fog: 0x1c1418, key: 0xffa45c, dust: 0xffdf90, wallH: 3.2, tint: 0xffffff, mist: [0.18, 0.8, 0.011, 0.9], beam: { c: 0xffd884, n: 4, r: 1.05, k: 0.72, dx: -0.5, dz: -0.3, bars: 0 }, lo: [0.96, 0.9, 1.0], hi: [1.05, 1.0, 0.9] }, txt: 'Císař tu hledal kámen mudrců. Něco našlo jeho.' },
+  { id: 'propast', n: 'Hranická propast', sub: 'Díra, do které ještě nikdo nespustil dost dlouhé lano', planet: 'Hvězdy', sign: 'hvezda', metal: 'zlato', tr: 'prach', boss: 'smrtka', foes: [], props: [['meteorit', 4], ['vltavin_k', 4], ['balvan_k', 2.4], ['sut', 3], ['kosti', 1.6]], lights: ['vltavin_l', 'krystal_j'], look: { floor: 'propast_a', wall: 'propast_w', amb: 0x162432, fog: 0x070b14, key: 0xffa45c, dust: 0xa8ff9a, wallH: 3.3, tint: 0xffffff, mist: [0.3, 0.7, 0.02, 1.1], beam: { c: 0x9dff7a, n: 2, r: 1.4, k: 0.55, dx: -0.2, dz: -0.3, bars: 0 }, lo: [0.84, 1.0, 1.14], hi: [1.03, 1.03, 0.93] }, txt: 'Nejhlubší zatopená propast světa. Voda v ní teče nahoru a z hvězd, které do ní spadly, zůstalo zelené sklo.' },
 ];
+/** The abyss is a region of its own, outside the row. */
+export const ABYSS = 7;
 
 /* ───────────── missions ───────────── */
-export type MisKind = 'tezba' | 'hnizda' | 'obrana' | 'lov';
+export type MisKind = 'tezba' | 'hnizda' | 'obrana' | 'lov' | 'straz' | 'vozik' | 'propast';
 export const MISSIONS: Record<MisKind, { n: string; d: string }> = {
   tezba: { n: 'Těžba', d: 'Vytěž dost rudy a dostaň se k výtahu.' },
   hnizda: { n: 'Hnízda', d: 'Rozbij všechna hnízda v každém patře.' },
   obrana: { n: 'Obrana', d: 'Drž se u tavicí pece, dokud nedotaví.' },
+  straz: { n: 'Stráže', d: 'V každém patře najdi a poraz silné strážce.' },
+  vozik: { n: 'Vozík', d: 'Doprovoď vozík s rudou k výtahu. Jede, jen když jsi u něj.' },
   lov: { n: 'Lov', d: 'Prokousej se dolů a skol pána hlubiny.' },
+  propast: { n: 'Propast', d: 'Nemá dno. V každém pátém patře čeká pán hlubiny a po něm výtah: vezmi si odměnu, nebo jdi níž.' },
 };
 export interface Mission { /** the workshop instead of a mission: stage of every station */ home?: Record<string, number>; region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[]; /** the lord was beaten: pieces out of legends may fall */ myth?: boolean }
 /** What makes a mission different: a danger and what it pays. */
 export interface Mod { id: string; n: string; d: string; loot: number; from: number; good?: boolean }
 export const MODS: Record<string, Mod> = Object.fromEntries(([
   { id: 'zila', n: 'Bohatá ložiska', d: 'V každém patře o polovinu víc rudy.', loot: 0, from: 1, good: true }, { id: 'napisy', n: 'Nápisy na zdech', d: 'Začínáš se dvěma slovy navíc.', loot: 0, from: 2, good: true },
-  { id: 'krysy', n: 'Přemnožení', d: 'Nepřátel je o třetinu víc.', loot: 0.25, from: 2 }, { id: 'tma', n: 'Hustá tma', d: 'Tvoje světlo dosvítí jen na pár kroků.', loot: 0.25, from: 2 }, { id: 'silni', n: 'Strážci', d: 'V každém patře čeká silný strážce.', loot: 0.35, from: 3 }, { id: 'krehky', n: 'Křehká hlína', d: 'Kusy na tobě vydrží o čtvrtinu míň.', loot: 0.35, from: 4 }, { id: 'zurivi', n: 'Zuřivci', d: 'Nepřátelé jsou o pětinu rychlejší.', loot: 0.4, from: 5 }, { id: 'mlceni', n: 'Mlčení', d: 'Schopnosti se obnovují dvakrát pomaleji.', loot: 0.3, from: 6 },
+  { id: 'krysy', n: 'Přemnožení', d: 'Nepřátel je o třetinu víc.', loot: 0.25, from: 2 }, { id: 'tma', n: 'Hustá tma', d: 'Tvoje světlo dosvítí jen na pár kroků.', loot: 0.25, from: 2 }, { id: 'sudy', n: 'Třaskaviny', d: 'V síních stojí spousta sudů s prachem. Bouchnou každému.', loot: 0.1, from: 1 }, { id: 'strop', n: 'Nestabilní strop', d: 'Ze stropu padají balvany. Na tebe i na nepřátele.', loot: 0.3, from: 3 }, { id: 'silni', n: 'Strážci', d: 'V každém patře čeká silný strážce.', loot: 0.35, from: 3 }, { id: 'krehky', n: 'Křehká hlína', d: 'Kusy na tobě vydrží o čtvrtinu míň.', loot: 0.35, from: 4 }, { id: 'zurivi', n: 'Zuřivci', d: 'Nepřátelé jsou o pětinu rychlejší.', loot: 0.4, from: 5 }, { id: 'mlceni', n: 'Mlčení', d: 'Schopnosti se obnovují dvakrát pomaleji.', loot: 0.3, from: 6 },
 ] as Mod[]).map(m => [m.id, m]));
 /** Where the stations of the workshop stand: x, y, turn. */
 export const PLACES: Record<string, [number, number, number]> = { pec: [-6.4, -4.4, 0.12], kovadlina: [-4.2, -1.5, 0.35], orloj: [0, -6.2, 0], skriptorium: [6.4, -4.6, -0.12], alembik: [10.6, -1.6, -0.5], permonici: [-11.2, -1.4, 0.6], hliniste: [-6.6, 2.7, 0.2], sachta: [5.6, 2.4, 0] };
 export const PART: Record<string, string> = { pec: 'pec', kovadlina: 'kov', orloj: 'orl', skriptorium: 'skr', alembik: 'ale', permonici: 'per', hliniste: 'hli' };
+/** What one may meet on a floor besides enemies. */
+export const EVENTS: Record<string, { n: string; d: string }> = { klec: { n: 'Klec', d: 'Někdo v ní sedí. Rozbij ji.' }, oltar: { n: 'Oltář', d: 'Postůj u něj: vezme si polovinu těla a dá ti mocné slovo.' }, studna: { n: 'Studánka', d: 'Postůj u ní a tělo ti doroste.' }, skritek: { n: 'Zlatý skřítek', d: 'Chyť ho, než se zahrabe!' } };
 export const SHAPES: Shape[] = ['sin', 'dvoj', 'prsten', 'chodba', 'kriz'];
 /** What waits behind the next shaft. */
 export type Door = 'vyhen' | 'zila' | 'slovo' | 'truhla' | 'prokleti' | 'vytah' | 'boss';
