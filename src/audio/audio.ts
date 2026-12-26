@@ -1,10 +1,11 @@
 // Sounds that know where they happened, and music that follows the fight.
 import { clamp } from '../core/math.js';
+import { file } from '../core/soubor.js';
 import { MATS } from '../sim/defs.js';
 import type { Ev, World } from '../sim/world.js';
 import { Music } from './hudba.js';
 import { SOUNDS } from './table.js';
-const BASE = document.documentElement.dataset.base ?? './', R = (n: number): number => 1 + Math.floor(Math.random() * n);
+const R = (n: number): number => 1 + Math.floor(Math.random() * n);
 interface Track { src: AudioBufferSourceNode; g: GainNode }
 /** How a creature speaks: before it strikes and when it falls: sound, takes, loudness, pitch. */
 type Voice = [string, number, number, number, string, number, number, number];
@@ -20,7 +21,7 @@ const at = (d: Float32Array, r: number): number => { let p = 0, k = 0; const n =
 export class Sound {
   c: AudioContext | null = null; private out!: GainNode; private mus!: GainNode; private sfx!: GainNode; private bank: AudioBuffer | null = null; /** some decoders put silence in front */ private off0 = 0; private raw: Promise<ArrayBuffer> | null = null; private rawB: Promise<ArrayBuffer> | null = null; private last = new Map<string, number>(); private live = 0; vm = 0.75; vs = 0.9; private off = false; private clap = 0; private spark = 0; private loops = new Map<string, Track>(); band: Music | null = null; private want: [string, Parameters<Music['play']>[1]] | null = null; private heat = 0; private boss = false; private mad = false; private rest = 0;
   /** Fetch early, so that the first touch already sounds. */
-  fetch(): void { const get = (f: string): Promise<ArrayBuffer> => fetch(BASE + f).then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }); this.raw ??= get('zvuky.m4a'); this.raw.catch(() => { this.raw = null; }); this.rawB ??= this.raw.then(() => get('kapela.m4a')); this.rawB.catch(() => { this.rawB = null; }); }
+  fetch(): void { const get = (f: string): Promise<ArrayBuffer> => fetch(file(f)).then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }); this.raw ??= get('zvuky.m4a'); this.raw.catch(() => { this.raw = null; }); this.rawB ??= this.raw.then(() => get('kapela.m4a')); this.rawB.catch(() => { this.rawB = null; }); }
   /** Browsers let sound out only after a touch. */
   unlock(): void {
     if (this.c) { if (this.c.state !== 'running' && !this.off) void this.c.resume().catch(() => {}); return; } const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!A) return;
