@@ -39,11 +39,11 @@ export const ZBRANE: Weapon[] = [
   { id: 'drak', n: 'Dračí drápy', per: 0.48, reach: 1.95, arc: 2.3, dmg: 12.4, kb: 2, combo: 4, heavy: 1.7, d: 'Rozpálené drápy. Koho zasáhnou, ten chytne.', on: (w, f) => { f.burn = Math.max(f.burn, 6 * arm(w)); f.burnT = Math.max(f.burnT, 2.4); } },
   { id: 'cert', n: 'Vidle', per: 0.68, reach: 3, arc: 1, dmg: 16.4, kb: 3, combo: 3, heavy: 1.7, d: 'Bodají daleko před sebe a propálí každého v řadě.', on: (_w, f) => { f.burn = Math.max(f.burn, 7); f.burnT = Math.max(f.burnT, 2.4); } },
   /* without a set */
-  { id: 'kovar', n: 'Kovářská kladiva', per: 0.58, reach: 1.85, arc: 2.2, dmg: 12.8, kb: 4, combo: 3, heavy: 1.9, d: 'Poctivá a těžká. Každý třetí úder vykřeše jiskry a zapálí.', on: (_w, f, h) => { if (h) { f.burn = Math.max(f.burn, 13); f.burnT = 2.6; } } },
-  { id: 'prak', n: 'Praky', per: 0.54, reach: 6.4, arc: 0.6, dmg: 10, kb: 2.2, combo: 4, heavy: 1.2, d: 'Místo pěstí střílíš kamení na dálku.', fire: (w, a, dmg, h) => fan(w, 'kamenek', a, 19, dmg, 1, 0.3, h ? 3 : 1, 0.2) },
-  { id: 'retez', n: 'Řetězy', per: 0.72, reach: 3.3, arc: 3.3, dmg: 12, kb: 2, combo: 4, heavy: 1.6, d: 'Dosáhnou daleko a seberou celý půlkruh.' },
-  { id: 'vrtak', n: 'Důlní vrtáky', per: 0.17, reach: 1.7, arc: 1, dmg: 4.2, kb: 0.3, combo: 6, heavy: 1.6, d: 'Vrtají bez přestání. Žílu vytěžíš dvakrát rychleji.' },
-  { id: 'rampouch', n: 'Rampouchy', per: 0.54, reach: 6, arc: 0.6, dmg: 9.6, kb: 1, combo: 4, heavy: 1.2, d: 'Házíš led na dálku. Zpomaluje a někdy zmrazí.', fire: (w, a, dmg, h) => fan(w, 'rampouch', a, 17, dmg, 2, 0.28, h ? 3 : 1, 0.2) },
+  { id: 'kovar', n: 'Kovářská kladiva', per: 0.58, reach: 1.85, arc: 2.2, dmg: 15, kb: 4, combo: 3, heavy: 1.9, d: 'Poctivá a těžká. Každý třetí úder vykřeše jiskry a zapálí.', on: (_w, f, h) => { if (h) { f.burn = Math.max(f.burn, 13); f.burnT = 2.6; } } },
+  { id: 'prak', n: 'Praky', per: 0.54, reach: 6.4, arc: 0.6, dmg: 13.4, kb: 2.2, combo: 4, heavy: 1.2, d: 'Místo pěstí střílíš kamení na dálku.', fire: (w, a, dmg, h) => fan(w, 'kamenek', a, 19, dmg, 1, 0.3, h ? 3 : 1, 0.2) },
+  { id: 'retez', n: 'Řetězy', per: 0.72, reach: 3.3, arc: 3.3, dmg: 14.4, kb: 2, combo: 4, heavy: 1.6, d: 'Dosáhnou daleko a seberou celý půlkruh.' },
+  { id: 'vrtak', n: 'Důlní vrtáky', per: 0.17, reach: 1.7, arc: 1.2, dmg: 5.4, kb: 0.3, combo: 6, heavy: 1.6, d: 'Vrtají bez přestání. Žílu vytěžíš dvakrát rychleji.' },
+  { id: 'rampouch', n: 'Rampouchy', per: 0.54, reach: 6, arc: 0.6, dmg: 12, kb: 1, combo: 4, heavy: 1.2, d: 'Házíš led na dálku. Zpomaluje a někdy zmrazí.', fire: (w, a, dmg, h) => fan(w, 'rampouch', a, 17, dmg, 2, 0.28, h ? 3 : 1, 0.2) },
 ];
 const A = (id: string, n: string, cd: number, aim: Ability['aim'], d: string, use: Ability['use'], o: Partial<Ability> = {}): Ability => ({ id, n, cd, aim, d, use, ...o });
 const spot = (w: World, dx: number, dy: number, d: number, max: number): [number, number] => { const L = w.cave.reach(w.g.x, w.g.y, dx, dy, d * max, 0.4); return [w.g.x + dx * L, w.g.y + dy * L]; };
@@ -75,10 +75,10 @@ export const KOUZLA: Ability[] = [
   A('drak', 'Dračí dech', 12, 'sam', 'Na 2\u00a0s chrlíš oheň, kam běžíš.', w => { w.u.breath = 2; w.say('rage', w.g.x, w.g.y); }),
   A('cert', 'Upsání', 14, 'sam', 'Dáš třetinu těla. Všichni kolem chytnou pekelným ohněm a ty 8\u00a0s ubíráš o 30\u00a0% víc.', w => { const g = w.g, r = 7 * w.s.area; w.shed(Math.floor(g.n / 3)); w.u.pact = 8; w.say('e_vlna', g.x, g.y, r, 3, 'cert'); for (const f of w.near(g.x, g.y, r)) { f.burn = Math.max(f.burn, 26 * w.s.abp); f.burnT = 4; w.hit(f, 26, 'ohen2'); } }),
   /* hearts without a set */
-  A('hrnec', 'Hrnečku, vař!', 17, 'sam', 'Na 5,5\u00a0s zaplaví kaše celé okolí. Nepřátelé v ní uvíznou a tobě z ní přirůstá tělo.', w => { const g = w.g, x = g.x, y = g.y, r = 4.3 * w.s.area; w.zone('kase', x, y, r, 5.5, 18, true); w.say('e_kase', x, y, r); for (let i = 1; i <= 7; i++) w.after(i * 0.72, () => { if (dist(w.g.x, w.g.y, x, y) < r + 0.5) grow(w, 1); }); }),
-  A('obusek', 'Obušku, z pytle ven!', 16, 'sam', 'Obušek na 9\u00a0s vyletí a sám mlátí, koho potká.', w => { call(w, 'obusek', w.g.x + 0.6, w.g.y, 9, 9 * arm(w), 2); w.say('e_pytel', w.g.x, w.g.y); }),
+  A('hrnec', 'Hrnečku, vař!', 17, 'sam', 'Na 5,5\u00a0s zaplaví kaše celé okolí. Nepřátelé v ní uvíznou a tobě z ní přirůstá tělo.', w => { const g = w.g, x = g.x, y = g.y, r = 4.3 * w.s.area; w.zone('kase', x, y, r, 5.5, 26, true); w.say('e_kase', x, y, r); for (let i = 1; i <= 7; i++) w.after(i * 0.72, () => { if (dist(w.g.x, w.g.y, x, y) < r + 0.5) grow(w, 1); }); }),
+  A('obusek', 'Obušku, z pytle ven!', 16, 'sam', 'Obušek na 9\u00a0s vyletí a sám mlátí, koho potká.', w => { call(w, 'obusek', w.g.x + 0.6, w.g.y, 9, 13 * arm(w), 2); w.say('e_pytel', w.g.x, w.g.y); }),
   A('rakety', 'Ohňostroj', 12, 'sam', 'Vyletí dvanáct rachejtlí a každá si najde cíl.', w => { for (let i = 0; i < 12; i++) w.after(i * 0.07, () => { w.mine('rachejtle', w.R.range(0, TAU), 7, 30, 1, 0.35); w.say('e_rachejtle', w.g.x, w.g.y); }); }),
-  A('kovadlina', 'Kovadlina z nebe', 10, 'misto', 'Kam ukážeš, tam spadne kovadlina. Koho trefí, toho omráčí.', (w, dx, dy, d) => { const [x, y] = spot(w, dx, dy, d, 8.5); w.say('e_kovadlina', x, y, 0.55, 2.5); w.after(0.55, () => { w.say('e_dopadkov', x, y); w.blast(x, y, 2.5, 106, 'dopad'); for (const f of w.near(x, y, 2.5 * w.s.area)) f.stun = Math.max(f.stun, boss(f) ? 0.2 : 1.3); }); }, { r: 2.5 }),
+  A('kovadlina', 'Kovadlina z nebe', 10, 'misto', 'Kam ukážeš, tam spadne kovadlina. Koho trefí, toho omráčí.', (w, dx, dy, d) => { const [x, y] = spot(w, dx, dy, d, 8.5); w.say('e_kovadlina', x, y, 0.55, 2.5); w.after(0.55, () => { w.say('e_dopadkov', x, y); w.blast(x, y, 2.5, 132, 'dopad'); for (const f of w.near(x, y, 2.5 * w.s.area)) f.stun = Math.max(f.stun, boss(f) ? 0.2 : 1.3); }); }, { r: 2.5 }),
   A('medovina', 'Medovina', 20, 'sam', 'Napiješ se: 6\u00a0s bušíš o 45\u00a0% rychleji a tělo se ti zaceluje.', w => { w.u.mead = 6; w.g.wound = 0; grow(w, 3); w.say('e_medovina', w.g.x, w.g.y); }),
 ];
 void root;

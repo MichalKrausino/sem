@@ -60,7 +60,7 @@ export const cHaste = (w: World): number => { const u = w.u; return (u.fort ? 1.
 export const cSpeed = (w: World): number => { const u = w.u; return (u.shade > 0 && w.fl.has('zlodej4') ? 1.35 : 1) * (1 + 0.4 * u.speed) * (u.gallop > 0 ? 1.7 : 1) * (u.sweet > 0 ? 1.25 : 1) * (u.fly > 0 ? 1.3 : 1) * (u.ghost > 0 ? 1.15 : 1) * (u.mead > 0 ? 1.15 : 1); };
 /** How much of a blow gets through. */
 export const cTaken = (w: World): number => { const u = w.u, F = w.fl; return (u.taunt > 0 ? 0.4 : 1) * (u.fort ? 0.5 : 1) * (F.has('zurivost') && w.g.rage > 0 ? 0.75 : 1) * (F.has('doktor4') ? 1 - 0.03 * Math.min(10, u.sick) : 1) * (F.has('drak4') ? 1 - 0.03 * Math.min(10, u.hot) : 1) * (F.has('semik4') && u.speed > 0.8 ? 0.65 : 1) * (F.has('cisar5') && w.m.gold >= 15 ? 0.65 : 1); };
-export const cLeap = (w: World): number => (w.fl.has('semik5') ? 1.5 : 1) * (w.fl.has('x_pera') ? 1.25 : 1), cLand = (w: World): number => (w.fl.has('semik5') ? 2 : 1), cPush = (w: World): number => (w.fl.has('meluzina2') ? 1.8 : 1);
+export const cLeap = (w: World): number => (w.fl.has('semik5') ? 1.5 : 1) * (w.fl.has('x_pera') ? 1.33 : 1), cLand = (w: World): number => (w.fl.has('semik5') ? 2 : 1) * (w.fl.has('x_pera') ? 1.25 : 1), cPush = (w: World): number => (w.fl.has('meluzina2') ? 1.8 : 1);
 
 /* ───────────── fists ───────────── */
 /** A swing begins: how strong this one is. */
@@ -97,7 +97,7 @@ export function cKill(w: World, f: Foe, how: string): void {
   if (f.toad! > 0) { if (F.has('jezibaba4')) { const o = w.near(x, y, 5).filter(q => q !== f && !lord(q) && !nest(q) && !(q.toad! > 0)).sort((a, b) => dist(a.x, a.y, x, y) - dist(b.x, b.y, x, y))[0]; if (o) toad(w, o, 4); } if (F.has('jezibaba5')) { grow(w, 1, x, y); u.sweet = 3; w.say('e_pernik', x, y); } }
   if (F.has('mars5') && g.rage > 0) { g.rage = Math.min(9, g.rage + 0.5); if (++u.fury % 3 === 0) grow(w, 1, x, y); } if (F.has('luna5') && f.ice > 0) { w.say('tristi', x, y); for (let i = 0; i < 6; i++) w.mine('strepl', (i / 6) * TAU + R.range(0, 1), 13, 13 * w.s.punch, 2, 0.26, x, y); } if (F.has('jupiter5') && how === 'blesk' && g.ch < w.s.charges) g.cht += 0.2;
   if (F.has('slunce5') && f.burnT > 0) { w.blast(x, y, 2.1, 24 * arm(w) * w.s.elem, 'ohen', f); for (const o of w.near(x, y, 2.4)) { o.burn = Math.max(o.burn, 14); o.burnT = 3; } } if (F.has('vodnik5') && w.m.souls >= soulCap(w) && soulCap(w) && !u.soul) { u.soul = 1; g.ch = w.s.charges; g.cht = 0; w.say('nabito', g.x, g.y, g.ch); } if (F.has('vlk5') && how === 'pest' && u.leapT <= 0 && !w.m.pounce) { u.leapT = 1.1; w.m.pounce = { n: 1, t: 0.05, hit: [f.id] }; }
-  if (F.has('x_sasek') && alive && ++u.joke >= 15) { u.joke = 0; w.after(0.12, () => { w.say('e_ohnostroj', x, y, 2.6); w.blast(x, y, 2.6, 46 * arm(w), 'naloz'); }); }
+  if (F.has('x_sasek') && alive && ++u.joke >= 10) { u.joke = 0; w.after(0.12, () => { w.say('e_ohnostroj', x, y, 2.6); w.blast(x, y, 2.6, 58 * arm(w), 'naloz'); }); }
 }
 
 /* ───────────── falling apart and coming together ───────────── */
@@ -113,7 +113,7 @@ export function cBurst(w: World, drag: boolean, on: Piece[], D: number, dx: numb
 export function cCompose(w: World, slam: boolean, n: number): void {
   const F = w.fl, u = w.u, g = w.g, S = w.s, R = w.R; if (u.eaten) { grow(w, u.eaten); u.eaten = 0; } if (F.has('puskar2')) { const max = F.has('puskar4') ? 4 : 2; if (slam && F.has('puskar5')) { const L = w.pals.filter(p => p.k === 'delo'); L.forEach((p, i) => { const a = (i / Math.max(1, L.length)) * TAU + 0.6; p.at = [a, 1.75]; p.lone = 26; }); } call(w, 'delo', g.x + R.range(-0.5, 0.5), g.y + R.range(-0.5, 0.5), 9, 20 * arm(w), max); }
   if (F.has('meluzina4')) { u.gale = 3; w.say('e_smrst', g.x, g.y, 3.3 * S.area); } if (F.has('bila4')) { u.ghost = 1.6; g.inv = Math.max(g.inv, 1.6); w.say('e_prizrak', g.x, g.y); } if (F.has('merkur5') && slam) { u.quick = true; u.open = 0; w.after(2, () => { u.quick = false; }); } if (F.has('vodnik5')) u.soul = 0;
-  if (F.has('x_houba')) for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + R.range(0, 1), x = g.x + Math.cos(a) * 1.5, y = g.y + Math.sin(a) * 1.5; w.say('e_houba', x, y, 0.8); w.after(0.8, () => { w.blast(x, y, 1.7, 14 * arm(w), 'houba'); for (const f of w.near(x, y, 1.8)) { f.poison += 14; f.poisonT = 4; } }); } void n;
+  if (F.has('x_houba')) for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + R.range(0, 1), x = g.x + Math.cos(a) * 1.5, y = g.y + Math.sin(a) * 1.5; w.say('e_houba', x, y, 0.8); w.after(0.8, () => { w.blast(x, y, 1.7, 24 * arm(w), 'houba'); for (const f of w.near(x, y, 1.8)) { f.poison += 14; f.poisonT = 4; } }); } void n;
 }
 /** A piece in flight met somebody. */
 export function cPiece(w: World): void { const u = w.u; if (u.bats > 0 && ++u.bites >= 6) { u.bites = 0; u.eaten = Math.min(14, u.eaten + 1); } }
@@ -133,7 +133,7 @@ export function cHurt(w: World, d: number, lost: number): void {
   if (u.taunt > 0) { const f = w.close(g.x, g.y, 3.2); if (f) w.hit(f, 30 * w.s.punch, 'trny', f.x - g.x, f.y - g.y, 6); }
   if (F.has('blanik5') && u.hill <= 0 && g.n <= S.cap / 3) { u.hill = 40; w.say('e_hora', g.x, g.y); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; w.pal('rytir', g.x + Math.cos(a) * 1.8, g.y + Math.sin(a) * 1.8, 12, 22 * arm(w)); } }
   if (F.has('upir5') && u.batsT <= 0 && g.st === 'cely' && g.n > 1 && g.n < S.cap / 2) { u.batsT = 40; u.bats = 3; u.bites = 0; w.say('e_hejno', g.x, g.y); cloud(w, 2.7); }
-  if (F.has('x_sud')) { w.say('e_pivo', g.x, g.y, 3); for (const f of w.near(g.x, g.y, 3)) { f.slow = Math.max(f.slowT > 0 ? f.slow : 0, 0.6); f.slowT = Math.max(f.slowT, 2); } } if (F.has('x_ul') && u.ache <= 0) { u.ache = 1.2; for (let i = 0; i < 5; i++) w.mine('vcela', w.R.range(0, TAU), 6, 13 * arm(w), 1, 0.3); w.say('e_vcely', g.x, g.y); }
+  if (F.has('x_sud')) { w.say('e_pivo', g.x, g.y, 3); for (const f of w.near(g.x, g.y, 3)) { f.slow = Math.max(f.slowT > 0 ? f.slow : 0, 0.6); f.slowT = Math.max(f.slowT, 2); } } if (F.has('x_ul') && u.ache <= 0) { u.ache = 1.2; for (let i = 0; i < 5; i++) w.mine('vcela', w.R.range(0, TAU), 6, 20 * arm(w), 1, 0.3); w.say('e_vcely', g.x, g.y); }
 }
 
 /* ───────────── spells ───────────── */
@@ -173,7 +173,7 @@ export function cStep(w: World): void {
   if (F.has('jezibaba2') && near && (u.toadT -= DT) <= 0) { const f = byD(w, 8).find(q => !nest(q) && !(q.toad! > 0)); if (f) { u.toadT = 5; toad(w, f, 4); w.say('e_kletba', g.x, g.y, f.x, f.y); } }
   if (F.has('hodinar2')) { for (let i = 0; i < 2; i++) if ((T + i * 5) % 10 === 0) { const a = T * DT * 3.4 + i * Math.PI, x = g.x + Math.cos(a) * 1.95, y = g.y + Math.sin(a) * 1.95; for (const f of w.near(x, y, 0.62)) w.hit(f, 12 * S.punch, 'kola', f.x - g.x, f.y - g.y, 0.8); } if (F.has('hodinar4') && (u.clock += DT) >= 12) { u.clock = 0; g.ab[0] = g.ab[1] = 0; g.ch = S.charges; g.cht = 0; w.say('e_odbije', g.x, g.y, F.has('hodinar5') ? 8 : 3); if (F.has('hodinar5')) { for (const f of w.near(g.x, g.y, 9)) f.stun = Math.max(f.stun, lord(f) ? 0.4 : 1.5); for (let i = 0; i < 6; i++) w.mine('kolo', (i / 6) * TAU, 12, 42 * S.punch, 99, 0.55); } } }
   if (F.has('kost5') && u.giant <= 0) { const L = w.pals.filter(p => p.k === 'kostlivec' && !(p.hide! > 0)); if (L.length >= 5) { u.giant = 20; let x = 0, y = 0; for (const p of L.slice(0, 5)) { x += p.x / 5; y += p.y / 5; w.pals.splice(w.pals.indexOf(p), 1); w.say('kostpryc', p.x, p.y); } w.pal('obrkost', x, y, 12, 40 * arm(w)); w.say('e_obr', x, y); } } if (F.has('hvezda5') && T % 6 === 0 && w.zones.some(z => z.k === 'hvezdny' && dist(z.x, z.y, g.x, g.y) < z.r)) for (const i of [0, 1] as const) g.ab[i] = Math.max(0, g.ab[i] - 0.2);
-  if (F.has('x_kohout') && near && (u.crow -= DT) <= 0) { u.crow = 12; w.say('e_kokrh', g.x, g.y, 5); for (const f of w.near(g.x, g.y, 5)) f.stun = Math.max(f.stun, lord(f) ? 0.4 : 1.5); } if (F.has('x_brusle') && v > 2.4 && (u.way += F.has('pytlak2') ? 0 : v * DT) > 1.3 && !F.has('pytlak2')) { u.way = 0; w.zone('led', g.x, g.y, 1, 2.6, 0, true); } if (u.mead > 0 && T % 30 === 0) grow(w, 1);
+  if (F.has('x_kohout') && near && (u.crow -= DT) <= 0) { u.crow = 10; w.say('e_kokrh', g.x, g.y, 5); for (const f of w.near(g.x, g.y, 5)) f.stun = Math.max(f.stun, lord(f) ? 0.4 : 1.5); } if (F.has('x_brusle') && v > 2.4 && (u.way += F.has('pytlak2') ? 0 : v * DT) > 1.3 && !F.has('pytlak2')) { u.way = 0; w.zone('led', g.x, g.y, 1, 2.6, 0, true); } if (u.mead > 0 && T % 30 === 0) grow(w, 1);
 }
 /** Thrown against a wall. */
 export function cWall(w: World, f: Foe, v: number): void { if (v < 5.5 || f.slam! > w.tick || lord(f)) return; f.slam = w.tick + 36; w.say('e_narazil', f.x, f.y, f.size); w.hit(f, (12 + 2.4 * v) * w.s.burst, 'stena'); if (w.fl.has('meluzina5') && !f.dead) f.stun = Math.max(f.stun, 1.5); f.vx *= 0.2; f.vy *= 0.2; }
