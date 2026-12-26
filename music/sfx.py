@@ -177,6 +177,25 @@ for i,n in enumerate(('raz0','raz1','raz2','raz3','raz4')): put(n,room(add((boom
 n=int(12*SR); w=lp(R.standard_normal(n+SR),420)*.5; f=np.fft.rfft(R.standard_normal(n+SR)); w=w*(.55+.45*np.interp(np.arange(n+SR),np.linspace(0,n+SR,26),R.random(26))); w[:SR]=w[:SR]*np.linspace(0,1,SR)+w[-SR:]*np.linspace(1,0,SR); w=w[:n]; dr=np.zeros(n+3*SR)
 for _ in range(9): i=R.integers(0,n); d=room(ring([R.uniform(900,1900)],[.03],[1],.1)*np.linspace(1,1,int(.1*SR)),.9,1.8)*R.uniform(.05,.16); dr[i:i+len(d)]+=d[:len(dr)-i]
 dr[:3*SR]+=dr[n:]; a=w/np.abs(w).max()*.5+dr[:n]*.8; O['vitr']=a/np.abs(a).max()*.6
+# ── voices of the guilds ──
+KF=[(980,420,1),(1900,650,.8),(3200,900,.45)]
+put2('kokrh',room(add((sing(.12,[(0,500),(.5,700),(1,620)],KF,.2,.35,46,.4,a=.01,r=.04),0,.7),(sing(.12,[(0,620),(1,740)],KF,.2,.35,46,.4,a=.01,r=.04),.15,.8),(sing(.13,[(0,680),(1,820)],KF,.2,.35,46,.4,a=.01,r=.04),.29,.9),(sing(.8,[(0,760),(.14,1010),(.62,960),(1,470)],KF,.22,.4,50,.4,20,(6,.012),.015,.42),.44,1)),.4,1.5),.5)
+def whis(s,P,b=.12): t=T(s); f=np.interp(t/s,[q[0] for q in P],[q[1] for q in P])*(1+.004*np.sin(2*np.pi*6*t)); return (np.sin(2*np.pi*np.cumsum(f)/SR)+.12*np.sin(4*np.pi*np.cumsum(f)/SR)+bp(nz(s),1500,5200)*b)*np.minimum(1,t/.012)*np.minimum(1,(s-t)/.06)
+put2('hvizd',room(add((whis(.17,[(0,1500),(1,2350)]),0,.9),(whis(.34,[(0,1650),(.35,2700),(1,1750)]),.2,1)),.45,1.4),.4)
+def flute(f,s): t=T(s); v=1+.006*np.sin(2*np.pi*5.2*t)*np.minimum(1,t/.15); ph=2*np.pi*np.cumsum(f*v)/SR; return (np.sin(ph)+.34*np.sin(2*ph)+.12*np.sin(3*ph)+.05*np.sin(4*ph)+bp(nz(s),f*.9,min(9000,f*3.2))*.13)*np.minimum(1,t/.03)*np.minimum(1,(s-t)/.07)
+put2('fletna',room(add((flute(659,.17),0,.8),(flute(784,.15),.15,.9),(flute(880,.15),.28,1),(flute(659,.5),.41,.95)),.5,1.7),.42)
+for i in range(2): put2(f'kvak{i+1}',room(add((sing(.2,[(0,120+14*i),(.5,170+20*i),(1,130)],[([(0,480),(.5,860),(1,520)],220,1),(1700,420,.7)],.15,.95,44+6*i,.35,a=.012,r=.07),0,1),(drop(260,620,.09,.03),.05,.3)),.2,.8),.5)
+t=T(1.1); w=np.interp(t,np.linspace(0,1.1,40),R.standard_normal(40)); put2('bzuk',bp(sum((2*(np.cumsum(f*(1+.03*w+.02*np.sin(2*np.pi*r*t)))/SR%1)-1)*(.6+.4*np.sin(2*np.pi*(r*1.7)*t+k)) for k,(f,r) in enumerate(((182,3.1),(214,4.3),(241,2.6),(203,5.2)))),140,2300,1)*np.minimum(1,t/.12)*np.minimum(1,(1.1-t)/.4),.3)
+put2('kun',room(sing(1.05,[(0,620),(.12,1220),(.3,1130),(1,380)],[(1050,480,1),(2300,850,.85),(3500,900,.4)],.35,.35,13,.35,22,(12.5,.075),.03,.35),.35,1.4),.46)
+put2('cval',room(add(*[(add((boom(150*q,70,.12,.03),0,1),(clack(.62*q,.08),0,.7),(gravel(.06,3,.6,1.3),.01,.35)),j*.33+d,g) for j in range(3) for d,q,g in ((0,1,.8),(.075,1.12,.6),(.16,.9,1))]),.22,.9),.7)
+put2('kuse',room(add((clack(.8,.09),0,.9),(ring([132,265,398,531],[.13,.09,.06,.04],[1,.7,.5,.3],.3,.01),.004,.7),(sweep(.18,2600,700,.4,.1),.01,.7)),.22,.9),.6)
+t=T(.75); f=430*(6.2**(t/.75)); put2('rachejtle',add(((np.sin(2*np.pi*np.cumsum(f)/SR)*.5+hp(nz(.75),1800)*.35)*np.minimum(1,t/.04)*np.minimum(1,(.75-t)/.05),0,1),(hp(nz(.12),900)*env(int(.12*SR),.0005,.02),.74,.8)),.42)
+def reed(f,s,F): return sing(s,[(0,f*.985),(.06,f),(1,f)],F,.05,0,30,.28,30,(0,0),.025,.12,.002)
+BF=[(900,700,1),(1900,900,.7),(3300,1200,.35)]
+put2('dudy',room(add((reed(110,1.0,[(330,300,1),(880,500,.6)]),0,.8),(reed(165,1.0,[(500,300,1),(990,500,.5)]),0,.45),(reed(440,.16,BF),.0,.7),(reed(494,.14,BF),.15,.7),(reed(554,.16,BF),.28,.75),(reed(659,.55,BF),.43,.8)),.4,1.5),.5)
+put2('pivo',add((bp(nz(.8),1600,7000)*np.minimum(1,T(.8)/.1)*np.exp(-T(.8)/.3),0,.8),(tin(980,.25,.7),0,.5),*[(drop(R.uniform(400,800),R.uniform(1000,1900),.07,.02),R.uniform(.08,.6),R.uniform(.2,.5)) for _ in range(12)]),.4)
+put2('hromada',room(sat(add((boom(120,40,.6,.14),0,1.4),*[(ring(np.array([360,870,1420,2140,3240])*R.uniform(.96,1.04),[.7,.6,.45,.3,.18],[.7,1,.8,.6,.4],1.0),.002,.8)],(gravel(.35,22,.5,1.3),.01,.6)),1.7),.35,1.4),.85)
+put2('kletba',room(add(*[(sing(.13,[(0,430+34*(j%3)),(.4,560+30*(j%2)),(1,380)],[(1100,420,1),(2300,700,.85),(3300,900,.4)],.4,.45,52,.35,18,a=.012,r=.05),j*.125,1-.09*j) for j in range(5)],(sweep(.7,1800,300,.4,.2),0,.35)),.5,1.6),.44)
 out=sys.argv[1] if len(sys.argv)>1 else '/tmp'; J={}; L=[np.zeros(int(.2*SR))]; L[0][int(.05*SR)]=.95; p=.2
 for k,x in O.items(): J[k]=[round(p,4),round(len(x)/SR,4)]; g=np.zeros(int(.09*SR)+(-len(x))%441); L+= [x,g]; p+=(len(x)+len(g))/SR
 x=np.concatenate(L); wv=wave.open(out+'/zvuky.wav','wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((np.clip(x,-1,1)*32000).astype('<i2').tobytes()); wv.close(); json.dump(J,open(out+'/zvuky.json','w')); print(len(O),'sounds %.1f s'%(len(x)/SR))

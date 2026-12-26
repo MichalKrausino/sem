@@ -13,7 +13,8 @@ import { GolemRig } from './golemrig.js';
 import { Cloak } from './plast.js';
 import { Pace } from './pace.js';
 import { Pen, drawFoe } from './rigs.js';
-import { skinOf } from './skins.js';
+import { meshOf, skinOf } from './skins.js';
+import { dropTable } from '../sim/items.js';
 import { CAT, LOOK } from './looks.js';
 import { cechPal } from './fxcech.js';
 import { FOES, MI } from '../sim/defs.js';
@@ -97,8 +98,8 @@ export class View {
   }
   /** Who throws shadows in the light of the lamps. */
   private stand(w: World, gx: number, gz: number, al: number): void { const D: [number, number, number, number, number][] = [], g = w.g, near = (x: number, z: number): number => Math.hypot(x - this.cx, (z - this.cz) * 1.3), put = (x: number, z: number, r: number, h: number): void => { const d = near(x, z); if (d < 15) D.push([x, z, r, h, d]); }; if (g.st === 'cely' || g.st === 'holy') put(gx, gz, (g.st === 'cely' ? 0.42 : 0.14) * this.rig.k, 1.7 * this.rig.k); for (const f of w.foes) if (!f.dead && !f.under && f.st) put(lerp(f.px, f.x, al), lerp(f.py, f.y, al), f.r * f.size * 0.72, f.d.h * f.size + f.z); for (const p of w.props) if (p.solid && p.r > 0.2 && !p.light) put(p.x, p.y, p.r * 0.85, /sloup|socha|smrk|vzpera|krapnik/.test(p.k) ? 3 : 0.9); for (const p of w.pals) if (p.k !== 'duse') put(p.x, p.y, 0.3, 1.1); D.sort((a, b) => a[4] - b[4]); this.nd = Math.min(SH.DISCS, D.length); for (let i = 0; i < this.nd; i++) this.discs.set(D[i].slice(0, 4), i * 4); }
-  /** Dresses the golem for this mission. */
-  dress(w: World): void { this.rig.skin = skinOf(w.load); this.rig.reset(); this.echo.clear(); this.born.clear(); }
+  /** Dresses the golem for this mission; what may drop comes from the wardrobe beforehand too. */
+  dress(w: World): void { const s = (this.rig.skin = skinOf(w.load)); this.A.dress([s.head, s.torso, s.fist, s.off, s.foot].flatMap(q => (q ? [q.k] : []))); if (!w.mis.home) this.A.dress(dropTable(w.mis).map(c => meshOf(c.k)).slice(0, 8)); this.rig.reset(); this.echo.clear(); this.born.clear(); }
   private lord(f: Foe, w: World, al: number, dt: number): void {
     if (f.under || f.fade > 0.5) { this.mirror.reset(); return; } if (!this.mirW || this.mirB !== f.id) { this.mirB = f.id; const kusy = Array.from({ length: 46 }, (_, i) => ({ id: 8e6 + i, m: MI.rtut, st: 0, slot: i, x: f.x, y: f.y, z: 1, px: f.x, py: f.y, pz: 1, vx: 0, vy: 0, vz: 0, t: 0, fresh: false, pw: 0 })); this.mirW = { g: { ...w.g, st: 'cely', n: 46, hitT: 0, rage: 0, ch: 1, cht: 0, z: 0 }, kusy, s: w.s, fl: w.fl, weapon: { ...w.weapon, reach: 2.4 } } as unknown as World; this.mirror.reset(); this.mirror.skin = { ...this.rig.skin, off: undefined, heart: 0xc08cff }; for (const k of ['head', 'torso', 'fist', 'foot'] as const) this.mirror.skin[k] = { ...this.rig.skin[k], tint: 0x7f8db2, metal: 1, rough: 0.05, crack: 0.8, own: true }; }
     const g = this.mirW.g, x = lerp(f.px, f.x, al), z = lerp(f.py, f.y, al), v = f.n === 0 ? f.d.sp : 0; g.x = g.px = x; g.y = g.py = z; g.a = g.pa = f.a; g.vx = Math.cos(f.a) * v; g.vy = Math.sin(f.a) * v; g.hitT = f.flash; if (f.n === 3 && f.st === 2 && f.t > 0.16 && f.t < 0.16 + dt * 1.6) this.mirror.blow(f.side > 0 ? 1 : 0, 0.62, f.a, false); if ((f.n === 1 || f.n === 4 || f.n === 5) && f.st === 2) this.mirror.shake(0.8 * clamp(f.t / 0.5, 0, 1)); this.mirror.draw(this.mirW, 1, dt, this.T, this.G, this.A); this.mirror.steps.length = 0;
@@ -116,7 +117,7 @@ export class View {
   }
   /** A golem of quicksilver or glass: the same shape, the same blows. */
   private reflect(p: Pal, w: World, al: number, dt: number, up: number): void {
-    let E = this.echo.get(p.id); if (!E) { const glass = p.k === 'odraz', n = glass ? 13 : 20, kusy = Array.from({ length: n }, (_, i) => ({ id: 9e6 + p.id * 40 + i, m: MI.rtut, st: 0, slot: i, x: p.x, y: p.y, z: 1, px: p.x, py: p.y, pz: 1, vx: 0, vy: 0, vz: 0, t: 0, fresh: false, pw: 0 })), rig = new GolemRig(); rig.skin = { ...this.rig.skin, heart: glass ? 0xe6eeff : 0xc08cff }; for (const k of ['head', 'torso', 'fist', 'foot'] as const) rig.skin[k] = { ...this.rig.skin[k], tint: glass ? 0xbccbe6 : 0xd8e2f0, metal: 1, rough: glass ? 0.04 : 0.08, crack: glass ? 0.25 : 0.5, own: true }; E = { rig, sw: 9, w: { g: { ...w.g, st: 'cely', n, hitT: 0, rage: 0, ch: 1, cht: 0, z: 0, hold: 0 }, kusy, s: w.s, fl: w.fl, weapon: w.weapon } as unknown as World }; this.echo.set(p.id, E); }
+    let E = this.echo.get(p.id); if (!E) { const glass = p.k === 'odraz', n = glass ? 13 : 20, kusy = Array.from({ length: n }, (_, i) => ({ id: 9e6 + p.id * 40 + i, m: MI.rtut, st: 0, slot: i, x: p.x, y: p.y, z: 1, px: p.x, py: p.y, pz: 1, vx: 0, vy: 0, vz: 0, t: 0, fresh: false, pw: 0 })), rig = new GolemRig(); rig.skin = { ...this.rig.skin, heart: glass ? 0xe6eeff : 0xc08cff }; for (const k of ['head', 'torso', 'fist', 'foot'] as const) rig.skin[k] = { ...this.rig.skin[k], tint: glass ? 0xbccbe6 : 0xd8e2f0, metal: 1, rough: glass ? 0.04 : 0.08, crack: glass ? 0.25 : 0.5, own: true }; if (rig.skin.off) rig.skin.off = { ...rig.skin.fist, k: rig.skin.off.k }; E = { rig, sw: 9, w: { g: { ...w.g, st: 'cely', n, hitT: 0, rage: 0, ch: 1, cht: 0, z: 0, hold: 0 }, kusy, s: w.s, fl: w.fl, weapon: w.weapon } as unknown as World }; this.echo.set(p.id, E); }
     const g = E.w.g, v = Math.hypot(p.x - p.px, p.y - p.py) * 60; g.x = p.x; g.y = p.y; g.px = p.px; g.py = p.py; g.a = g.pa = p.a; g.vx = Math.cos(p.a) * v; g.vy = Math.sin(p.a) * v; if ((p.sw ?? 9) < E.sw) E.rig.blow((p.id + Math.floor(this.T * 3)) & 1, p.k === 'odraz' ? 0.4 : 0.42, p.a, false); E.sw = p.sw ?? 9; const y0 = up; void y0; E.rig.draw(E.w, al, dt, this.T, this.G, this.A); E.rig.steps.length = 0;
   }
   private bind(u: number, t: WebGLTexture, l: WebGLUniformLocation | undefined): void { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); if (l) gl.uniform1i(l, u); }
