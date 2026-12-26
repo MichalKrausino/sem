@@ -75,10 +75,6 @@ def kolo(): # round buttons under the right thumb
 def minc(): # coins of the planets, the sign is written over them
     for i,(c,r) in enumerate(((0xc8472c,0x8d3420),(0xb9c4dc,0x7f8aa6),(0xc87848,0x8f5230),(0x7f98cc,0x566c9a),(0xa884d8,0x745a9e),(0x7c879c,0x525c70),(0xe8b43c,0xa87a20),(0x7ac84a,0x4c8a30))):
         s=Soch('minc%d'%i,220,0); s.fine=.7; s.lo=-1.; s.hi=1.; s.mat(METAL,c,.1,.6); s.group(.02); s.cyl((0,0,-.1),(0,0,.0),.86,.86,.02); s.mat(METAL,r,.1,.7); s.group(0); s.tor((0,0,0),.88,.1).rot(90,0,0); s.mat(METAL,c,.06,.3); s.group(0); [s.ell((.7*sin(a),.7*cos(a),.0),.045,.045,.04) for a in [k*pi/10 for k in range(20)]]; shoot('minc%d'%i,s,128,128,1.0,1.0)
-@ram
-def mince(): # planets as coins
-    import kulisy
-    for r in range(8): s=kulisy.MODELY['m%d'%r](); s.N=260; s.tris=0; b=s.build()[0][0]; q=float(np.abs(b[:,[0,2]]).max()); shoot('mince%d'%r,s,144,144,q*1.01,q*1.01,M=rot(90,0,0))
 def glyphs(text,H=2.):
     """Outlines of the letters as shapely areas, height of a capital letter H."""
     from fontTools.ttLib import TTFont; from fontTools.pens.basePen import BasePen; from shapely.geometry import Polygon; from shapely.ops import unary_union; from shapely import affinity
