@@ -46,6 +46,13 @@ export function texture(gl: GL, w: number, h: number, o: TexOpt = {}): WebGLText
   return t;
 }
 
+/** A block of soft noise that repeats in all directions: wisps of mist. */
+export function clouds(gl: GL, N = 32): WebGLTexture {
+  const d = new Uint8Array(N * N * N), h = (x: number, y: number, z: number, s: number): number => { let n = (x * 374761393 + y * 668265263 + z * 2147483647 + s * 1274126177) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }, sm = (t: number): number => t * t * (3 - 2 * t);
+  const layer = (P: number, s: number): Float32Array => { const g = new Float32Array(P * P * P), o = new Float32Array(N * N * N), c = N / P; for (let z = 0; z < P; z++) for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) g[(z * P + y) * P + x] = h(x, y, z, s); for (let z = 0, i = 0; z < N; z++) { const w = z / c, z0 = Math.floor(w), fz = sm(w - z0), z1 = (z0 + 1) % P; for (let y = 0; y < N; y++) { const v = y / c, y0 = Math.floor(v), fy = sm(v - y0), y1 = (y0 + 1) % P; for (let x = 0; x < N; x++, i++) { const u = x / c, x0 = Math.floor(u), fx = sm(u - x0), x1 = (x0 + 1) % P, q = (Z: number, Y: number): number => { const k = (Z * P + Y) * P; return g[k + x0] * (1 - fx) + g[k + x1] * fx; }; o[i] = (q(z0, y0) * (1 - fy) + q(z0, y1) * fy) * (1 - fz) + (q(z1, y0) * (1 - fy) + q(z1, y1) * fy) * fz; } } } return o; };
+  const a = layer(4, 1), b = layer(8, 2), c = layer(16, 3); for (let i = 0; i < d.length; i++) d[i] = Math.max(0, Math.min(255, (a[i] * 0.52 + b[i] * 0.32 + c[i] * 0.16 - 0.5) * 1.5 * 255 + 127)); const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_3D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, N, N, N, 0, gl.RED, gl.UNSIGNED_BYTE, d); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.REPEAT); return t;
+}
+
 export function target(gl: GL, tex: WebGLTexture, depth?: WebGLRenderbuffer | null): WebGLFramebuffer {
   const f = gl.createFramebuffer()!;
   gl.bindFramebuffer(gl.FRAMEBUFFER, f);

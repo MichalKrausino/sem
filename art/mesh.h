@@ -8,10 +8,10 @@ static Surf surf(Kind k) {
   switch (k) {
     case STONE: return {0.86f, 0, 1, 0.022f, 5.f}; case METAL: return {0.38f, 1, 2, 0.006f, 7}; case WOOD: return {0.78f, 0, 3, 0.008f, 6}; case CLOTH: return {0.95f, 0, 4, 0.01f, 5};
     case LEATHER: return {0.6f, 0, 5, 0.006f, 8}; case BONE: return {0.55f, 0, 6, 0.01f, 6}; case CLAY: case EARTH: return {0.9f, 0, 7, 0.026f, 4}; case CRYSTAL: case GEM: case ICE: return {0.1f, 0.25f, 8, 0, 1};
-    case FUR: case HAIR: return {0.92f, 0, 9, 0.016f, 9}; case SKIN: return {0.62f, 0, 5, 0.006f, 6}; case BRICK: return {0.88f, 0, 1, 0.014f, 7}; case ROPE: return {0.9f, 0, 4, 0.01f, 14}; case SCALE: return {0.45f, 0.2f, 5, 0.01f, 9}; default: return {0.75f, 0, 0, 0, 1};
+    case FUR: case HAIR: return {0.92f, 0, 9, 0.016f, 9}; case SKIN: return {0.62f, 0, 5, 0.006f, 6}; case BRICK: return {0.88f, 0, 1, 0.014f, 7}; case ROPE: return {0.9f, 0, 4, 0.01f, 14}; case SCALE: return {0.45f, 0.2f, 5, 0.01f, 9}; case LEAF: return {0.8f, 0, 10, 0.05f, 6}; default: return {0.75f, 0, 0, 0, 1};
   }
 }
-static float disp(const Model& M, const Part& a, V p) { Surf s = surf(a.kind); if (s.amp == 0 || a.bump == 0) return 0; V q = p * s.freq + V(a.seed * 37, a.seed * 11, 3); float f = (fbm(q, 3) - 0.5f) * 2; if (a.kind == STONE || a.kind == CLAY || a.kind == BRICK) { V c = cellular(p * (s.freq * 0.55f) + V(a.seed * 5)); f = f * 0.8f - (1 - sstep(0.02f, 0.16f, c.y - c.x)) * 0.9f; } return f * s.amp * a.bump; }
+static float disp(const Model& M, const Part& a, V p) { Surf s = surf(a.kind); if (s.amp == 0 || a.bump == 0) return 0; V q = p * s.freq + V(a.seed * 37, a.seed * 11, 3); float f = (fbm(q, 3) - 0.5f) * 2; if (a.kind == LEAF) { V c = cellular(p * 8.5f + V(a.seed * 5)); f = f * 0.45f + (0.42f - c.x) * 1.5f; } if (a.kind == STONE || a.kind == CLAY || a.kind == BRICK) { V c = cellular(p * (s.freq * 0.55f) + V(a.seed * 5)); f = f * 0.8f - (1 - sstep(0.02f, 0.16f, c.y - c.x)) * 0.9f; } return f * s.amp * a.bump; }
 static float dist(const Model& M, V p, int* part = nullptr) { Hit h = M.eval(p); if (part) *part = h.part; if (h.part < 0) return h.d; return fabsf(h.d) > 0.12f ? h.d : h.d - disp(M, M.P[h.part], p); }
 static V gradD(const Model& M, V p, float e) { return V(dist(M, p + V(e, 0, 0)) - dist(M, p - V(e, 0, 0)), dist(M, p + V(0, e, 0)) - dist(M, p - V(0, e, 0)), dist(M, p + V(0, 0, e)) - dist(M, p - V(0, 0, e))) * (0.5f / e); }
 static Mesh build(Model& M) {

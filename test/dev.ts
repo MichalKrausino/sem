@@ -3,13 +3,13 @@ import { View } from '../src/gfx/view.js';
 import { World } from '../src/sim/world.js';
 import { Bot } from '../src/sim/bot.js';
 import { idle } from '../src/sim/golem.js';
-import type { Mission } from '../src/sim/defs.js';
+import { REGIONS, type Mission } from '../src/sim/defs.js';
 import { BASES, loadout, roll } from '../src/sim/items.js';
 import { Rng } from '../src/core/math.js';
 import { ABIL } from '../src/sim/gear.js';
 const cv = document.querySelector('canvas')!, v = new View(cv); let w: World, b: Bot, fl = -1; const q = new URLSearchParams(location.search); v.dpr = +(q.get('d') ?? 1.5);
 const api = {
-  v, idle, async init() { await v.load(() => {}); v.warm(); }, get w() { return w; },
+  v, idle, look: (r: number) => REGIONS[r].look, async init() { await v.load(() => {}); v.warm(); }, get w() { return w; },
   /** Whole set, or a list of items, on the golem. */
   async start(m: Partial<Mission>, sk: 'novice' | 'solid' = 'solid', wear: string | string[] = '', r = 2) { await v.enter(m.region ?? 0); const R = new Rng(3), ks = Array.isArray(wear) ? wear : wear ? ['hlava', 'trup', 'pesti', 'nohy', 'srdce'].map(s => `${s}_${wear}`) : [], L = ks.length ? loadout(ks.filter(k => BASES[k]).map(k => roll(R, k, r as 0, 10))) : undefined; w = new World({ region: 0, kind: 'tezba', floors: 3, hour: 1, seed: 5, mods: [], ...m }, L); b = new Bot(w, sk); fl = -1; v.dress(w); api.cave(); },
   use(id: string, x = 1, y = 0, d = 0.6) { ABIL[id].use(w, x, y, d); },

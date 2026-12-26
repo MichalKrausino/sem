@@ -9,7 +9,7 @@
 #endif
 #include <sys/stat.h>
 static uint64_t fnv(const void* p, size_t n, uint64_t h) { const uint8_t* b = (const uint8_t*)p; for (size_t i = 0; i < n; i++) h = (h ^ b[i]) * 1099511628211ull; return h; }
-static const int VERSION = 3;
+static const int VERSION = 4;
 template <class T> static void put(FILE* f, const vector<T>& v) { uint32_t n = v.size(); fwrite(&n, 4, 1, f); fwrite(v.data(), sizeof(T), n, f); }
 template <class T> static void get(FILE* f, vector<T>& v) { uint32_t n = 0; if (fread(&n, 4, 1, f)) v.resize(n); if (fread(v.data(), sizeof(T), n, f)) {} }
 int main() {
