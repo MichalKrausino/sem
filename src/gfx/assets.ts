@@ -15,6 +15,9 @@ export class Assets {
   part(n: string): number { return this.id[n] ?? -1; }
   tex(n: string): WebGLTexture | null { return this.tx.get(n) ?? null; }
   need(names: string[]): Promise<void[]> { return Promise.all(names.map(n => { let p = this.wait.get(n); if (!p) { p = this.one(n); this.wait.set(n, p); p.catch(() => this.wait.delete(n)); } return p; })); }
+  has(names: string[]): boolean { return names.every(n => this.tx.has(n)); }
+  /** Gives the memory back. */
+  drop(names: string[]): void { for (const n of names) { const t = this.tx.get(n); if (t) { this.gl.deleteTexture(t); this.tx.delete(n); this.wait.delete(n); } } }
   private async one(n: string): Promise<void> {
     const gl = this.gl, r = await fetch(BASE + n + '.webp'); if (!r.ok) throw new Error(n + ' ' + r.status); const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), t = gl.createTexture()!; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     if (n === 'detail') { const S = im.width, L = im.height / S, c = document.createElement('canvas'); c.width = S; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(im, 0, 0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(S) + 1, gl.RGBA8, S, S, L); const d = x.getImageData(0, 0, S, im.height).data; gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, S, S, L, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); c.width = 1; }

@@ -24,13 +24,14 @@ vec4 rgba(uint v){ return vec4(float(v & 255u), float((v >> 8) & 255u), float((v
 export const PART_VS = HEAD + INST + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM;
 uniform mat4 uVP; uniform float uE;
-out vec3 vP; out vec3 vN; out vec3 vO; out vec3 vON; out vec4 vC; out vec4 vM; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS;
-void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 o = aP * uE; vec3 p = M * o + T; vP = p; vN = M * aN; vS = length(M[0]); vO = o * vS; vON = aN; vC = aC; vM = aM; vT = rgba(q.x); vG = rgba(q.y); vX = rgba(q.z); gl_Position = uVP * vec4(p, 1.); }`;
+out vec3 vP; out vec3 vN; out vec3 vO; out vec3 vON; out vec4 vC; out vec4 vM; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS; flat out float vF;
+void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 o = aP * uE; vec3 p = M * o + T; vP = p; vN = M * aN; vS = length(M[0]); vO = o * vS; vON = aN; vC = aC; vM = aM; vT = rgba(q.x); vG = rgba(q.y); vX = rgba(q.z); vF = float(q.w & 255u) / 255.; gl_Position = uVP * vec4(p, 1.); }`;
 export const PART_FS = HEAD + LIT + `
-in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vON; in vec4 vC; in vec4 vM; flat in vec4 vT; flat in vec4 vG; flat in vec4 vX; flat in float vS;
+in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vON; in vec4 vC; in vec4 vM; flat in vec4 vT; flat in vec4 vG; flat in vec4 vX; flat in float vS; flat in float vF;
 uniform sampler2DArray uDet; uniform sampler2D uCr; uniform float uHub;
 out vec4 o;
 void main(){
+  if (vF > .004) { /* ghosts: a net of holes */ ivec2 b = ivec2(gl_FragCoord.xy) & 3; int k = b.x ^ b.y; float t = (float(((k & 1) << 3) | ((b.y & 1) << 2) | (k & 2) | ((b.y & 2) >> 1)) + .5) / 16.; if (t < vF) discard; }
   vec3 N = normalize(vN), V = normalize(uEye - vP); int L = int(vM.a * 255.) >> 4; vec3 an = abs(vON); vec2 uv = an.y > an.x && an.y > an.z ? vO.xz : an.x > an.z ? vO.zy : vO.xy; uv *= .9;
   float rough = vM.r, metal = vM.g, em = vM.b; float dv = .5;
   if (L > 0) { vec3 t = texture(uDet, vec3(uv, float(L))).rgb; dv = t.r; vec2 b = (t.gb - .5) * (L == 1 || L == 7 ? 1.5 : 1.); vec3 up = abs(N.y) > .9 ? vec3(1,0,0) : vec3(0,1,0), tx = normalize(cross(up, N)), ty = cross(N, tx); N = normalize(N + (tx * b.x + ty * b.y)); }

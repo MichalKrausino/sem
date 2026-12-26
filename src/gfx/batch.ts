@@ -22,13 +22,13 @@ export function limb(a: [number, number, number], t: [number, number, number], l
   return [bone(a[0], a[1], a[2], e[0], e[1], e[2], -px, -py, -pz), bone(e[0], e[1], e[2], w[0], w[1], w[2], -px, -py, -pz), w];
 }
 const swap = (c: number): number => ((c & 255) << 16) | (c & 0xff00) | ((c >> 16) & 255);
-export interface Put { tint?: number; glow?: number; /** piece with its own material */ own?: boolean; self?: boolean; flash?: number; crack?: number; metal?: number; rough?: number }
+export interface Put { tint?: number; glow?: number; /** piece with its own material */ own?: boolean; self?: boolean; flash?: number; crack?: number; metal?: number; rough?: number; /** 0 solid, 1 invisible */ fade?: number }
 export const MAXI = 4096;
 export class Batch {
   private f = new Float32Array(MAXI * 16); private u = new Uint32Array(this.f.buffer); private mesh = new Uint16Array(MAXI); n = 0; readonly o = new Uint32Array(MAXI * 16); readonly from: Int32Array; readonly len: Int32Array; /** parts that flash */ hot = 0;
   constructor(readonly kinds: number) { this.from = new Int32Array(kinds); this.len = new Int32Array(kinds); }
   clear(): void { this.n = 0; this.hot = 0; }
-  put(k: number, m: Mx, p: Put): void { if (this.n >= MAXI || k < 0) return; const i = this.n++, b = i * 16; this.mesh[i] = k; this.f.set(m, b); this.u[b + 12] = (swap(p.tint ?? 0xffffff) | (p.own ? 0xff000000 : 0)) >>> 0; this.u[b + 13] = (swap(p.glow ?? 0xffffff) | (p.self ? 0xff000000 : 0)) >>> 0; const q = (v: number | undefined): number => Math.max(0, Math.min(255, Math.round((v ?? 0) * 255))), fl = q(p.flash); if (fl > 8) this.hot++; this.u[b + 14] = (fl | (q(p.crack) << 8) | (q(p.metal) << 16) | (q(p.rough) << 24)) >>> 0; this.u[b + 15] = 0; }
+  put(k: number, m: Mx, p: Put): void { if (this.n >= MAXI || k < 0) return; const i = this.n++, b = i * 16; this.mesh[i] = k; this.f.set(m, b); this.u[b + 12] = (swap(p.tint ?? 0xffffff) | (p.own ? 0xff000000 : 0)) >>> 0; this.u[b + 13] = (swap(p.glow ?? 0xffffff) | (p.self ? 0xff000000 : 0)) >>> 0; const q = (v: number | undefined): number => Math.max(0, Math.min(255, Math.round((v ?? 0) * 255))), fl = q(p.flash); if (fl > 8) this.hot++; this.u[b + 14] = (fl | (q(p.crack) << 8) | (q(p.metal) << 16) | (q(p.rough) << 24)) >>> 0; this.u[b + 15] = p.fade ? q(p.fade) : 0; }
   /** Same parts side by side. */
   sort(): void { const { from, len, mesh, n } = this; len.fill(0); for (let i = 0; i < n; i++) len[mesh[i]]++; let s = 0; for (let k = 0; k < this.kinds; k++) { from[k] = s; s += len[k]; } const at = Int32Array.from(from); for (let i = 0; i < n; i++) { const j = at[mesh[i]]++; this.o.set(this.u.subarray(i * 16, i * 16 + 16), j * 16); } }
 }
