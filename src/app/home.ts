@@ -3,6 +3,7 @@ import { PI, TAU, clamp, dist, turn } from '../core/math.js';
 import { PART, PLACES } from '../sim/defs.js';
 import { idle, type Input } from '../sim/golem.js';
 import { World, type Load } from '../sim/world.js';
+import { PAIR } from '../gfx/golemrig.js';
 import type { View } from '../gfx/view.js';
 import { CLAYS, lvl, pack, type Save } from '../meta/meta.js';
 
@@ -24,7 +25,7 @@ export class Home {
     this.go('titul'); this.jump();
   }
   private set(home: Record<string, number>, L: Load, plates: number[]): void {
-    const key = JSON.stringify([home, L.look, L.add.cap, plates]), old = this.w; if (this.key === key && old) return; this.key = key; this.stages = home; this.w = new World({ region: 0, kind: 'tezba', floors: 1, hour: 1, seed: 3, mods: [], home }, L); this.w.kusy.forEach((p, i) => { p.m = plates[(i >> 1) % plates.length]; }); this.v.dress(this.w); this.v.setCave(this.w.cave, 0, 4242); if (old) { const g = this.w.g, o = old.g; g.x = g.px = o.x; g.y = g.py = o.y; g.a = g.pa = o.a; }
+    const key = JSON.stringify([home, L.look, L.add.cap, plates]), old = this.w; if (this.key === key && old) return; this.key = key; this.stages = home; this.w = new World({ region: 0, kind: 'tezba', floors: 1, hour: 1, seed: 3, mods: [], home }, L); this.w.kusy.forEach((p, i) => { p.m = plates[PAIR[(p.slot >= 0 ? p.slot : i) % PAIR.length] % plates.length]; }); this.v.dress(this.w); this.v.setCave(this.w.cave, 0, 4242); if (old) { const g = this.w.g, o = old.g; g.x = g.px = o.x; g.y = g.py = o.y; g.a = g.pa = o.a; }
     const n = home.permonici ? 1 + home.permonici : 0; for (let i = 0; i < n; i++) { this.w.pals.push({ id: this.w.id(), k: 'havir', x: -10, y: 0, px: -10, py: 0, a: 0, t: 99, cd: (i / n) * 9, pw: 0, s: '', walk: 0, sw: 9 }); }
   }
   leave(): void { this.key = ''; }
