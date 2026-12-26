@@ -1,8 +1,11 @@
 # The finished page in site/: every file carries a print of its content in its name, so an update fetches only what has changed and never mixes with an old copy.
-import glob, hashlib, json, os, shutil, subprocess
+import glob, hashlib, json, os, re, shutil, subprocess
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); subprocess.run(['sh','tools/build.sh'],check=True)
 out='site'; shutil.rmtree(out,ignore_errors=True); os.makedirs(out+'/s'); F=sorted(f for f in os.listdir('dist/web') if f not in ('index.html','fonts.css') and not f.startswith('_')); M={}; H=hashlib.sha256()
-for f in F: h=hashlib.sha256(open('dist/web/'+f,'rb').read()).hexdigest()[:8]; a,b=os.path.splitext(f); M[f]=f'{a}.{h}{b}'; H.update(M[f].encode()); shutil.copy('dist/web/'+f,f'{out}/s/{M[f]}')
+for f in sorted(F,key=lambda f:f.endswith('.css')): # styles last: they name other files
+    d=open('dist/web/'+f,'rb').read()
+    if f.endswith('.css'): d=re.sub(rb'url\((["\']?)([\w.-]+)\1\)',lambda m:b'url('+M[m[2].decode()].encode()+b')',d)
+    h=hashlib.sha256(d).hexdigest()[:8]; a,b=os.path.splitext(f); M[f]=f'{a}.{h}{b}'; H.update(M[f].encode()); open(f'{out}/s/{M[f]}','wb').write(d)
 page=open('web/index.html').read(); sw=open('web/sw.js').read(); H.update(page.encode()+sw.encode()); v=H.hexdigest()[:10]; shutil.copytree('web/ikony',out+'/ikony')
 head='''<meta name="sw" content="1">
 <link rel="manifest" href="manifest.webmanifest">
