@@ -25,7 +25,7 @@ export class Base {
   constructor(readonly c: Ctx) {
     this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.rail.append(S); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, this.note);
   }
-  show(t: Tab = this.tab, keep = false): void { this.sheet(null); if (this.tab === 'vybava' && t !== 'vybava' && this.c.s.fresh.length) { this.c.s.fresh = []; this.c.save(); } this.view = 'vec'; this.open = false; this.melt = null; if (!keep) { this.style = ''; this.only = ''; this.setf = ''; } this.c.home.plain(this.c.s); this.tab = t; this.c.home.go(t); this.draw(); }
+  show(t: Tab = this.tab, keep = false): void { this.sheet(null); if (this.tab === 'vybava' && t !== 'vybava' && this.c.s.fresh.length) { this.c.s.fresh = []; this.c.save(); } this.view = 'vec'; this.open = false; this.melt = null; this.bag = 'veci'; if (!keep) { this.style = ''; this.only = ''; this.setf = ''; } this.c.home.plain(this.c.s); this.tab = t; this.c.home.go(t); this.draw(); }
   /** Draws the open screen again after every change. */
   draw(): void {
     const { s } = this.c, N = news(s, Date.now()); for (const [t, b] of this.tabs) { b.classList.toggle('ma', t === this.tab); b.setAttribute('aria-current', t === this.tab ? 'page' : 'false'); b.classList.toggle('neco', t === 'vybava' ? N.vybava > 0 : t === 'dilna' ? N.zakladna > 0 : t === 'kniha' ? N.kniha > 0 : false); }

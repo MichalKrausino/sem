@@ -18,7 +18,7 @@ Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tla
 
 ## Co ve hře je
 
-7 krajů a bezedná Hranická propast, 5 druhů výprav, lov na pány krajů a denní výprava. 133 kusů výbavy v osmi místech těla, 15 sad, 16 relikvií, 42 znaků (z toho 10 zákonů, které mění pravidla), 90 slov do šému včetně 16 spojených, 16 stylů hry jako rádce. Pět stupňů vzácnosti: Common, Rare, Epic, Legendary, Mastery. Všechno, co může padnout, je vidět předem i se šancí.
+7 krajů a bezedná Hranická propast, 5 druhů výprav, lov na pány krajů a denní výprava. **40 sad, 40 stylů hraní**: nekromant, štítonoš, zloděj, mág, stavitel děl, pán krys, upír, bard, druid, drak a další. K tomu 25 kusů, které se hodí ke každému stylu, 16 relikvií, 42 znaků (z toho 10 zákonů, které mění pravidla) a 90 slov do šému včetně 16 spojených. Pět stupňů vzácnosti: Common, Rare, Epic, Legendary, Mastery. Všechno, co může padnout, je vidět předem i se šancí.
 
 ## Z čeho je hra složená
 

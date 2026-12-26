@@ -43,7 +43,7 @@ void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 o = aP * uE; vec3 p = 
 export const CLOAK_VS = HEAD + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; uniform mat4 uVP; uniform vec3 uEye; uniform vec4 uTn; uniform vec3 uGl; uniform float uPg; uniform vec3 uF0; uniform vec3 uF1; uniform float uFl;
 out vec3 vP; out vec3 vN; out vec3 vO; out vec2 vU; flat out float vPg; flat out float vK; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS; flat out float vF;
-void main(){ vP = aP; vN = dot(aN, uEye - aP) < 0. ? -aN : aN; vO = vec3(aU, 0.); vec3 q = vec3((aU.x - .5) * .84, (.5 - aU.y) * 1.2, 1.); vU = vec2(dot(q, uF0), dot(q, uF1)); vPg = uPg; vK = 2.; vT = vec4(uTn.rgb, 0.); vG = vec4(uGl, 1.); vX = vec4(uFl, 0., 0., 1.); vS = 1.; vF = 0.; gl_Position = uVP * vec4(aP, 1.); }`;
+void main(){ vP = aP; vN = dot(aN, uEye - aP) < 0. ? -aN : aN; vO = vec3(aU, 0.); vec3 q = vec3((aU.x - .5) * .84, (.5 - aU.y) * 1.2, 1.); vU = vec2(dot(q, uF0), dot(q, uF1)); vPg = uPg; vK = 2.; vT = vec4(uTn.rgb, 0.); vG = vec4(uGl, 1.); vX = vec4(uFl, 0., 0., 1.); vS = 1.; vF = uTn.w; gl_Position = uVP * vec4(aP, 1.); }`;
 /** The same painter's part standing in a wall. */ export const zed = (fs: string): string => fs.replace('#version 300 es', '#version 300 es\n#define ZED');
 export const PART_FS = HEAD + LIT + `
 vec2 onfloor(vec2 p){

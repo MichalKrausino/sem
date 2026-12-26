@@ -2,7 +2,7 @@
 import { Rng, TAU, clamp, dist, lerp, turn, wrap } from '../core/math.js';
 import { Cave, type Prop, type Shape } from './cave.js';
 import { ABYSS, DOORS, FOES, GUARDS, MATS, MI, PART, PLACES, REGIONS, SHAPES, WORDS, type Door, type FoeDef, type Mission, type Rar } from './defs.js';
-import { LOOSE, dropTable, missionLuck, rollRar } from './items.js';
+import { LOOSE, SETS, dropTable, missionLuck, rollRar } from './items.js';
 import { golemStep, compose, type Golem, type Input } from './golem.js';
 import { foesStep, type Foe } from './foes.js';
 import { WEAPONS, type Weapon } from './gear.js';
@@ -111,7 +111,9 @@ export class World {
   /* ───────────── learning ───────────── */
   gain(v: number): void { this.xp += v * this.s.xp; while (this.xp >= this.need) { this.xp -= this.need; this.lvl++; this.picks++; this.recalc(); this.say('uroven', this.g.x, this.g.y, this.lvl); } }
   /** Three words to choose from. */
-  deal(): string[] { const R = this.R, own = new Set(Object.keys(this.eff).map(k => WORDS[k]?.t)), N = this.load.cards ?? 3, P = Object.values(WORDS).filter(w => !w.spoj && !this.load.ban?.includes(w.id) && (this.words[w.id] ?? 0) < w.max && !(w.r === 3 && this.lvl < 3)), o: string[] = [], S = Object.values(WORDS).filter(w => w.spoj && !this.words[w.id] && w.spoj.every(k => (this.words[k] ?? 0) + (this.load.words[k] ?? 0) > 0)); /* words that can melt together come forward */ if (S.length && R.chance(0.62)) o.push(R.pick(S).id); while (o.length < N && P.length) { const w = P.map(q => (this.rich ? [0.01, 0.4, 60, 60 * this.s.luck] : [58, 30 * this.s.luck, 12 * this.s.luck ** 2, 3 * this.s.luck ** 2])[Math.min(3, q.r)] / 10 * (own.has(q.t) ? 1.35 : 1) * (this.lv(q.id) ? 1.5 : 1)), i = R.weigh(w); o.push(P[i].id); P.splice(i, 1); } return (this.offer = o); }
+  deal(): string[] { const R = this.R, own = new Set(Object.keys(this.eff).map(k => WORDS[k]?.t)), N = this.load.cards ?? 3, P = Object.values(WORDS).filter(w => !w.spoj && !this.load.ban?.includes(w.id) && (this.words[w.id] ?? 0) < w.max && !(w.r === 3 && this.lvl < 3)), o: string[] = [], S = Object.values(WORDS).filter(w => w.spoj && !this.words[w.id] && w.spoj.every(k => (this.words[k] ?? 0) + (this.load.words[k] ?? 0) > 0)); /* words that can melt together come forward */ if (S.length && R.chance(0.62)) o.push(R.pick(S).id); while (o.length < N && P.length) { const w = P.map(q => (this.rich ? [0.01, 0.4, 60, 60 * this.s.luck] : [58, 30 * this.s.luck, 12 * this.s.luck ** 2, 3 * this.s.luck ** 2])[Math.min(3, q.r)] / 10 * (own.has(q.t) ? 1.35 : 1) * (this.lv(q.id) ? 1.5 : 1) * (this.suits(q.id) ? 1.7 : 1)), i = R.weigh(w); o.push(P[i].id); P.splice(i, 1); } return (this.offer = o); }
+  /** Worn set that this word goes well with. */
+  suits(id: string): string { const L = this.load.sets; return Object.keys(L).find(k => L[k] >= 2 && SETS[k]?.sl.includes(id)) ?? ''; }
   reroll(): boolean { if (this.rerolls <= 0 || !this.offer) return false; this.rerolls--; this.deal(); return true; }
   choose(id: string): void { if (!this.offer?.includes(id)) return; this.offer = null; this.rich = false; this.picks = Math.max(0, this.picks - 1); this.words[id] = (this.words[id] ?? 0) + 1; const c = this.s.charges; this.recalc(); this.g.ch += this.s.charges - c; if (id === 'dluh') { this.picks += 3; this.seals = Math.max(1, this.seals - 1); } if (id === 'telo') this.spill(MI.hlina, this.g.x, this.g.y, 4, false, 2); while (this.g.n > this.s.cap) { const p = this.kusy.filter(q => q.st === 0).sort((a, b) => b.slot - a.slot)[0]; if (!p) break; p.st = 2; p.t = 5; this.g.n--; } this.say('slovo', this.g.x, this.g.y, this.words[id], 0, id); }
 

@@ -28,16 +28,25 @@ Svět: 1 j. = 1 m, sim x,y = zem, render X,Z (y sim -> Z, k divákovi), Y nahoru
 - Vadilo: golem je hromada kostek, mapy jsou prázdné a stejné, nepřátelé a předměty nemají detail. Nevadila mlha a barevné světlo.
 - Styl jako World of Warcraft (ručně malované povrchy, výrazné tvary). Golem je kamenný rytíř: těsná zbroj z kamene a kovu, přilba, plášť, runy. Kamera zůstává.
 
+## Čtvrté zadání (26. 12. 2026, večer)
+- Kamera o kus dál (volba Blízko, Dál, Nejdál v Nastavení). Procházel stěnami: obrys síně, u kterého chyběla překážka, je opravený a golem naráží podle své velikosti.
+- Málo věcí, stavět šly jen dvě sady: chce různé věci i setové věci. „Nikde tam není inventář.“
+- Sad má být hrozně moc a sada je styl hraní: výběrem sady si vybírá, jestli je nekromant, tank, zloděj a tak dále. Každý se v tom má najít.
+
 ## Jak vznikají tvary
 `blender/*.py` popisuje sochy jazykem z `soch.py`. `sochar.cpp` z nich udělá hustou síť se stopami dláta a lehkou síť do hry. `maluj.osl` je v Blenderu nabarví (světlé hrany, tmavé spáry, přechody, škrábance) a `peceni.py` barvu upeče na lehkou síť. `svet.py` všechno složí do stran 2048 x 2048 a do `assets/svet.bin`. `podlahy.py` dělá povrchy podlah a skal, `obrazky.py` obrázky do rozhraní, `ramy.py` kované rámy, pergamen, pečeti, logo a ikonu (spouští se ručně, `ramy.py jmeno`). Obrázek pod načítáním je snímek titulu: `W=932 H=430 D=2 INS=0 node test/ui.mjs test/uvod.mjs`.
 Mnoho drobností na jednoduchém tělese (cihly, knihy): `Soch.rough()`, lehká síť je pak jen těleso a drobnosti jsou na něm namalované.
+Co se nosí, má vlastní malý obrázek `assets/s_*.webp` („šatna“). Do paměti grafiky jde, jen když to někdo má na sobě nebo to leží na zemi: šestnáct míst na jedné straně atlasu.
 Změna malby: přepsat `blender/verze.txt`, tím se upeče všechno znovu (na dvou jádrech asi půl hodiny). Stálých stran je málo schválně, každá zabere v telefonu 22 MB; strana kraje se vyměňuje.
 
 ## Výbava a možnosti
 Osm míst: hlava (kolik kusů unese), trup (odolnost), pěsti (zbraň), nohy (rychlost, zbroj), srdce (rozpad a schopnost), šém (všechno poškození a schopnost), pojivo (co dělají kusy ve vzduchu), společník.
-Sady: 7 planet (Mars, Luna, Venuše, Jupiter, Merkur, Saturn, Slunce) a 8 bájných (vodník, kosti, vlk, garda, zrcadlo, hlubina, císař, hvězda). Dva a čtyři kusy. Mastery se počítá za dva.
+Sada je styl hraní. Je jich 40 (`src/sim/sady.ts`), každá má jméno stylu, roli (boj, obrana, střelba, magie, vojsko, lest), obtížnost a dary za 2, 4 a 5 kusů. V prvním kraji jich jde vyrobit deset, další přibývají s kraji, osm bájných chce trofeje pánů. Pravidla nových sad jsou v `cechy.ts`, jejich zbraně a kouzla v `zbrane.ts`. Mastery se počítá za dva.
+Kusy bez sady: 25 (`kusy.ts`), hodí se ke každému stylu.
+Kdo styl sleduje, tomu jeho kusy padají častěji. Slova, která k nasazené sadě sedí, nabízí šém častěji a mají v rohu znak. Záznam `ways` drží nejvyšší hodinu dokončenou s každým stylem.
 Znaky (Skriptorium): 42 trvalých vlastností za výkony, místo se platí rydly, deset zákonů mění pravidla a platí jen jeden.
-Slova do šému: 90, z toho 16 vznikne spojením dvou slov. Styl: 16 rádců, kteří ukážou, co k sobě patří.
+Slova do šému: 90, z toho 16 vznikne spojením dvou slov.
+Inventář: golem s osmi místy, vedle batoh (řazení, filtr místa a sady, zámek, hromadné tavení) a suroviny s tím, kde se berou. Pauza na výpravě ukáže, co má na sobě, slova a co našel.
 
 ## Progres (čísla ladí roboti a `test/ekonomika.mjs`)
 Kus: {id, k základ, r rarita 0-4, lv, a:[vlastnost, hod]}. Strop úrovně 10/20/30/40/50 podle rarity a kovadliny.
