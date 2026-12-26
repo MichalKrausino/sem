@@ -3,7 +3,7 @@
 /* scrolling sheets carry the frame themselves, the others wear it on top of everything inside */
 .menu, .papir { border: 7px solid transparent; border-image: url(r_okraj.webp) 48 / 19px / 0 stretch; background-origin: border-box; clip-path: polygon(10px 1px, calc(100% - 10px) 1px, calc(100% - 1px) 10px, calc(100% - 1px) calc(100% - 10px), calc(100% - 10px) calc(100% - 1px), 10px calc(100% - 1px), 1px calc(100% - 10px), 1px 10px); }
 .pult, .kodex, .vyprava { clip-path: polygon(9px 1px, calc(100% - 9px) 1px, calc(100% - 1px) 9px, calc(100% - 1px) calc(100% - 9px), calc(100% - 9px) calc(100% - 1px), 9px calc(100% - 1px), 1px calc(100% - 9px), 1px 9px); }
-.pult::after, .kodex::after, .vyprava::after { content: ''; position: absolute; z-index: 2; inset: 0; border: 18px solid transparent; border-image: url(r_okraj.webp) 48 / 18px stretch; pointer-events: none; }
+.pult::after, .kodex::after, .vyprava::after { content: ''; position: absolute; z-index: 2; inset: 0; /* a colour, though the picture covers it: above a list that scrolls Safari paints nothing whose border is transparent */ border: 18px solid #8888; border-image: url(r_okraj.webp) 48 / 18px stretch; pointer-events: none; }
 .pas, .listy, .hlava2, .kat { background: #07080dab; }
 .pas { padding-top: 14px; } .pult .telo2 { padding: 13px 20px 14px; } .akce { padding: 8px 15px 15px; } .kodex .hlava2 { padding: 9px 20px 4px 10px; } .listy { padding: 5px 7px 0; } .vedle > .kat { padding: 8px 0 8px 7px; } .kn2, .zkarty { padding-bottom: 18px; }
 

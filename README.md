@@ -39,12 +39,13 @@ Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydán
 | --- | --- |
 | `node test/hraj.mjs solid tezba 3 1 8` | robot odehraje osm výprav |
 | `node test/sila.mjs 10 745 solid tezba 8 12` | kolik výprav vyhraje s danou silou v dané hodině |
-| `node test/sady.mjs` | sady proti sobě |
+| `node test/sady.mjs sady 6 8 1` | všech čtyřicet stylů za stejných podmínek |
 | `node test/ekonomika.mjs 40 1` | jak rychle roste výbava během čtyřiceti hodin hraní |
 | `node test/jeskyne.mjs` | jestli se dá v každé síni všude dojít |
 | `node test/nahoda.mjs 200 1` | náhodná výbava, znaky, slova a výpravy: nic nesmí spadnout ani uváznout |
 | `node test/ui.mjs test/cela.mjs` | totéž i s obrazem, zvukem a ukazateli |
 | `node test/ui.mjs test/opice.mjs` | náhodné klepání po dílně |
+| `node test/ui.mjs test/mira.mjs` | malá tlačítka, uříznutá slova a překryvy na čtyřech velikostech telefonu |
 | `node test/hudba.mjs vse "0,1,2,3" 8` | písně jako WAV |
 | `node test/aktualizace.mjs` | chod bez internetu a velikost aktualizace |
 | `STEPS=kroky.mjs node test/wk.mjs` | totéž v jádru Safari |
