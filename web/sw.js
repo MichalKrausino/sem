@@ -1,10 +1,10 @@
 // Keeps a complete copy of one version of the game, so that it starts at once and plays without the net.
 const V = '%V%', FILES = %FILES%, NAME = 'sem-' + V;
 // What an older copy already has is taken from there: the name of a file holds a print of its content.
-const fill = async c => { const old = (await caches.keys()).filter(k => k.startsWith('sem-') && k !== NAME); await Promise.all(FILES.map(async f => { if (f.startsWith('s/')) for (const k of old) { const r = await (await caches.open(k)).match(f); if (r) { await c.put(f, r); return; } } await c.add(new Request(f, { cache: f.startsWith('s/') ? 'default' : 'reload' })); })); };
+const fill = async c => { const old = (await caches.keys()).filter(k => k.startsWith('sem-') && k !== NAME); await Promise.all(FILES.map(async f => { const sure = f.startsWith('s/') || f.includes('?'); if (sure) for (const k of old) { const r = await (await caches.open(k)).match(f); if (r) { await c.put(f, r); return; } } await c.add(new Request(f, { cache: sure ? 'default' : 'reload' })); })); };
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(fill).then(() => self.skipWaiting())));
 // The version before stays one more time: a battle that is being played still needs its files.
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sem-') && k !== NAME).slice(0, -1).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sem-') && k !== NAME).slice(0, -1).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => self.clients.matchAll({ type: 'window' })).then(cs => cs.forEach(c => c.postMessage({ v: V })))));
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || u.origin !== location.origin) return;
