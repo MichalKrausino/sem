@@ -32,7 +32,7 @@ export class Base {
     /* the camera looks into the part that no panel covers */ const p = this.main.querySelector('.pult'); if (p) { const r = p.getBoundingClientRect(), l = this.rail.getBoundingClientRect().right; this.c.home.mid = (l + r.left) / 2 / innerWidth - 0.5; }
   }
   /** After a purchase: save, show, sound. */
-  done(k: 'ano' | 'vyroba' | 'ne' = 'ano'): void { sound.ui(k); this.c.save(); this.c.home.open(this.c.s); this.draw(); }
+  done(k: 'ano' | 'vyroba' | 'ne' | 'dlato' = 'ano'): void { sound.ui(k); this.c.save(); this.c.home.open(this.c.s); this.draw(); }
   /** Something above the screen; null closes it. */
   sheet(e: HTMLElement | null): void { const was = this.over; was?.remove(); this.over = e; if (e) { if (!was) this.last = document.activeElement; this.el.append(e); (e.querySelector('[data-f]') as HTMLElement | null)?.focus({ preventScroll: true }); } else if (was) (this.last as HTMLElement | null)?.focus?.({ preventScroll: true }); }
   get busy(): boolean { return !!this.over; }
