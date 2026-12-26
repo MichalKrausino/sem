@@ -61,7 +61,7 @@ export class World {
   /* ───────────── harm ───────────── */
   hit(f: Foe, dmg: number, how: string, kx = 0, ky = 0, kb = 0, sure = false): void {
     if (f.dead || f.st === 0) return; const L = this.eff, slow = f.slowT > 0 || f.ice > 0; let d = dmg * this.power(), crit = 0; if (how !== 'ohen' && how !== 'jed') { if (sure || this.R.next() < this.s.crit + (how === 'rozpad' ? 0 : 0)) { d *= 1 + this.s.critd; crit = 1; if (this.fl.has('uplnek') && f.d.ai !== 'boss' && f.d.ai !== 'hnizdo') f.ice = Math.max(f.ice, f.el ? 0.3 : 0.9); } if (slow && L.trist) d *= 1 + 0.2 * L.trist; } if (f.shield > 0) { const q = Math.min(f.shield, d); f.shield -= q; d -= q * 0.8; }
-    d *= this.R.range(0.9, 1.1); f.hp -= d; this.stat.dealt += d; f.flash = 1; if (d >= 1) this.say('cislo', f.x, f.y, d, crit, how, f.d.h * f.size);
+    d *= this.R.range(0.9, 1.1); f.hp -= d; this.stat.dealt += d; f.flash = 1; if (d >= 1) this.say('cislo', f.x, f.y, d, crit + 2 * f.id, how, f.d.h * f.size);
     if (kb) { const l = Math.sqrt(kx * kx + ky * ky) || 1, k = kb / (f.d.mass * f.size); f.vx += (kx / l) * k; f.vy += (ky / l) * k; if (k > 2.5 && f.st === 2 && f.d.ai !== 'boss' && !f.el) { f.st = 1; f.t = 0; } }
     if (f.hp <= 0) this.kill(f, how);
   }

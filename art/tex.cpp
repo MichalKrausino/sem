@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
 #include "tex_kraje.h"
   if (on("detail")) { /* fine structure: value, bend x, bend y. Layers 0..9 below each other. */ const int S = 256; Img o(S, S * 10); for (int L = 0; L < 10; L++) { Fld h((size_t)S * S), val((size_t)S * S); for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float u = (x + 0.5f) / S, v = (y + 0.5f) / S, f = pf(u, v, 8, 5, L * 40 + 1), g = pf(u, v, 32, 3, L * 40 + 2), hh = 0.5f, a = 0.5f; switch (L) {
         case 1: { Vor q = vor(u * 6, v * 6, 6, 6, 5, 0.9f); float e = sstep(0, 0.1f, q.b - q.a); hh = f * 0.7f + g * 0.3f + e * 0.25f; a = 0.18f + f * 0.45f + g * 0.25f + e * 0.12f; break; }
-        case 2: { float s = pn(u * 4, v * 120, 120, 77) * 0.5f + pn(u * 120, v * 6, 120, 78) * 0.5f, dent = pf(u, v, 6, 3, 90); hh = s * 0.18f + dent * 0.5f; a = 0.34f + s * 0.2f + f * 0.25f; break; }
+        case 2: { /* hammered metal */ Vor q = vor(u * 7, v * 7, 7, 7, 90, 0.85f); float dent = q.a * q.a, sp = pf(u, v, 64, 2, 91), wear = pf(u, v, 5, 4, 92); hh = dent * 0.75f + sp * 0.07f; a = 0.33f + wear * 0.26f + sp * 0.07f + dent * 0.1f; break; }
         case 3: { float w = pf(u, v, 4, 3, 130), r = sinf((u * 9 + w * 1.4f) * 2 * PI) * 0.5f + 0.5f, l = pn(u * 60, v * 6, 60, 131); hh = r * 0.35f + l * 0.4f; a = 0.26f + r * 0.28f + l * 0.24f; break; }
         case 4: { float t = (sinf(u * 2 * PI * 44) * 0.5f + 0.5f) * (sinf(v * 2 * PI * 44) * 0.5f + 0.5f); hh = t * 0.35f + f * 0.4f; a = 0.3f + t * 0.16f + f * 0.32f; break; }
         case 5: { Vor q = vor(u * 26, v * 26, 26, 26, 55, 0.9f); float e = sstep(0, 0.3f, q.b - q.a); hh = e * 0.4f + f * 0.4f; a = 0.28f + e * 0.18f + f * 0.32f; break; }
