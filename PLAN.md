@@ -29,7 +29,8 @@ Svět: 1 j. = 1 m, sim x,y = zem, render X,Z (y sim -> Z, k divákovi), Y nahoru
 - Styl jako World of Warcraft (ručně malované povrchy, výrazné tvary). Golem je kamenný rytíř: těsná zbroj z kamene a kovu, přilba, plášť, runy. Kamera zůstává.
 
 ## Jak vznikají tvary
-`blender/*.py` popisuje sochy jazykem z `soch.py`. `sochar.cpp` z nich udělá hustou síť se stopami dláta a lehkou síť do hry. `maluj.osl` je v Blenderu nabarví (světlé hrany, tmavé spáry, přechody, škrábance) a `peceni.py` barvu upeče na lehkou síť. `svet.py` všechno složí do stran 2048 x 2048 a do `assets/svet.bin`. `podlahy.py` dělá povrchy podlah a skal, `obrazky.py` obrázky do rozhraní.
+`blender/*.py` popisuje sochy jazykem z `soch.py`. `sochar.cpp` z nich udělá hustou síť se stopami dláta a lehkou síť do hry. `maluj.osl` je v Blenderu nabarví (světlé hrany, tmavé spáry, přechody, škrábance) a `peceni.py` barvu upeče na lehkou síť. `svet.py` všechno složí do stran 2048 x 2048 a do `assets/svet.bin`. `podlahy.py` dělá povrchy podlah a skal, `obrazky.py` obrázky do rozhraní, `ramy.py` kované rámy, pergamen, pečeti, logo a ikonu (spouští se ručně, `ramy.py jmeno`). Obrázek pod načítáním je snímek titulu: `W=932 H=430 D=2 INS=0 node test/ui.mjs test/uvod.mjs`.
+Mnoho drobností na jednoduchém tělese (cihly, knihy): `Soch.rough()`, lehká síť je pak jen těleso a drobnosti jsou na něm namalované.
 Změna malby: přepsat `blender/verze.txt`, tím se upeče všechno znovu (na dvou jádrech asi půl hodiny). Stálých stran je málo schválně, každá zabere v telefonu 22 MB; strana kraje se vyměňuje.
 
 ## Výbava a možnosti
