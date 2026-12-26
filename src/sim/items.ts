@@ -28,13 +28,13 @@ REG_SET.forEach((s, r) => (['hlava', 'trup', 'pesti', 'nohy', 'srdce'] as const)
 /** Scrolls: found anywhere, better ones deeper. */
 for (const [id, n, region, min] of [['kruh', 'Šém kruhu', 0, 0], ['zvon', 'Šém zvonu', 0, 0], ['dopad', 'Šém pádu', 1, 0], ['vyhen', 'Šém výhně', 1, 0], ['vir', 'Šém víru', 2, 1], ['zaval', 'Šém závalu', 3, 1], ['permonici', 'Šém permoníků', 4, 1], ['emet', 'Šém pravdy', 5, 3]] as const) B.push({ id: 'sem_' + id, slot: 'sem', n, region, abil: id, min });
 /** Relics of the lords. */
-B.push({ id: 'u_hodiny', slot: 'hlava', n: 'Smrtčin ciferník', region: 0, min: 2, flag: 'hodiny', mesh: 'sm_cifernik', d: 'Jednou za výpravu ti Smrtka vrátí čas: místo smrti vstaneš s celým tělem.' });
-B.push({ id: 'u_lustr', slot: 'trup', n: 'Kostěný lustr', region: 1, min: 2, flag: 'lustr', mesh: 'trup_luna', d: 'Za každý kus, o který přijdeš, vyletí hořící svíce na nejbližšího nepřítele.' });
-B.push({ id: 'u_hul', slot: 'pesti', n: 'Krakonošova hůl', region: 2, min: 2, flag: 'hul', weapon: 'hul', mesh: 'pest_venuse', d: 'Každý silný úder přivolá blesk z čistého nebe.' });
+B.push({ id: 'u_hodiny', slot: 'hlava', n: 'Smrtčin ciferník', region: 0, min: 2, flag: 'hodiny', mesh: 'hlava_hodiny', d: 'Jednou za výpravu ti Smrtka vrátí čas: místo smrti vstaneš s celým tělem.' });
+B.push({ id: 'u_lustr', slot: 'trup', n: 'Kostěný lustr', region: 1, min: 2, flag: 'lustr', mesh: 'trup_lustr', d: 'Za každý kus, o který přijdeš, vyletí hořící svíce na nejbližšího nepřítele.' });
+B.push({ id: 'u_hul', slot: 'pesti', n: 'Krakonošova hůl', region: 2, min: 2, flag: 'hul', weapon: 'hul', mesh: 'pest_hul', d: 'Každý silný úder přivolá blesk z čistého nebe.' });
 B.push({ id: 'u_delo', slot: 'srdce', n: 'Srdce děla', region: 3, min: 2, abil: 'delo', heart: 0xffa040, d: 'Místo srdce kanón. Vypálí tři koule, které prorazí všechno.' });
 B.push({ id: 'u_zrcadlo', slot: 'sem', n: 'Šém dvojníka', region: 4, min: 2, abil: 'zrcadlo', d: 'Vedle tebe vstane rtuťový dvojník a bojuje s tebou.' });
-B.push({ id: 'u_bricho', slot: 'trup', n: 'Požíračovo břicho', region: 5, min: 2, flag: 'bricho', mesh: 'trup_saturn', d: 'Umírající nepřátele poblíž pohltíš a přirostou ti z nich 2 kusy.' });
-B.push({ id: 'u_hriva', slot: 'hlava', n: 'Lví hříva', region: 6, min: 2, flag: 'hriva', mesh: 'hlava_slunce', d: 'Při každém rozpadu vyšlehne osm plamenů.' });
+B.push({ id: 'u_bricho', slot: 'trup', n: 'Požíračovo břicho', region: 5, min: 2, flag: 'bricho', mesh: 'trup_bricho', d: 'Umírající nepřátele poblíž pohltíš a přirostou ti z nich 2 kusy.' });
+B.push({ id: 'u_hriva', slot: 'hlava', n: 'Lví hříva', region: 6, min: 2, flag: 'hriva', mesh: 'hlava_hriva', d: 'Při každém rozpadu vyšlehne osm plamenů.' });
 export const BASES: Record<string, Base> = Object.fromEntries(B.map(b => [b.id, b]));
 
 /* ───────────── properties ───────────── */
