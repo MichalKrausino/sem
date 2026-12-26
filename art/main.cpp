@@ -1,5 +1,6 @@
 // Bakes every part into one block: assets/svet.bin = [u32 length][json][vertices 20 B][indices u16 per part].
 #include "praha.h"
+#include "dilna.h"
 #if __has_include("kraje.h")
 #include "kraje.h"
 #endif

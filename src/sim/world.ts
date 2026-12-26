@@ -1,7 +1,7 @@
 // The whole mission as pure rules: 60 steps a second, no pictures, no sound. What happened in a step waits in `ev`.
 import { Rng, TAU, clamp, dist, lerp } from '../core/math.js';
 import { Cave, type Prop, type Shape } from './cave.js';
-import { DOORS, FOES, GUARDS, MATS, MI, REGIONS, SHAPES, WORDS, type Door, type FoeDef, type Mission, type Rar } from './defs.js';
+import { DOORS, FOES, GUARDS, MATS, MI, PART, PLACES, REGIONS, SHAPES, WORDS, type Door, type FoeDef, type Mission, type Rar } from './defs.js';
 import { dropTable, missionLuck, rollRar } from './items.js';
 import { golemStep, compose, type Golem, type Input } from './golem.js';
 import { foesStep, type Foe } from './foes.js';
@@ -18,7 +18,7 @@ export interface Orb { x: number; y: number; z: number; px: number; py: number; 
 export interface Zone { id: number; k: string; x: number; y: number; r: number; t: number; t0: number; dps: number; mine: boolean; next: number }
 /** Warning on the ground before a blow. */
 export interface Tele { k: 'kruh' | 'cara' | 'kuzel' | 'prsten'; x: number; y: number; a: number; r: number; w: number; t: number; t0: number; id: number }
-export interface Pal { id: number; k: 'duse' | 'dvojnik' | 'zrcadlo' | 'pomocnik'; walk?: number; sw?: number; x: number; y: number; px: number; py: number; a: number; t: number; cd: number; pw: number; s: string }
+export interface Pal { id: number; k: 'duse' | 'dvojnik' | 'zrcadlo' | 'pomocnik' | 'havir'; walk?: number; sw?: number; x: number; y: number; px: number; py: number; a: number; t: number; cd: number; pw: number; s: string }
 /** Gear lying on the ground. */
 export interface Drop { id: number; k: string; r: Rar; x: number; y: number; t: number; go: boolean }
 export interface Gate { k: Door; x: number; y: number; t: number }
@@ -26,7 +26,7 @@ export interface Stats { cap: number; tough: number; dmg: number; punch: number;
 export interface Load { add: Partial<Record<keyof Stats, number>>; weapon: string; sem: string; srdce: string; sets: Record<string, number>; uni: string[]; clay: number; words: Record<string, number>; /** what he wears: item and rarity, only for the picture */ look?: Partial<Record<string, [string, number]>>; /** other words he may ask for */ rerolls?: number; cards?: number; /** words at the start; `word` is the first of them */ start?: number; word?: string; ban?: string[] }
 export const BASE: Stats = { cap: 16, tough: 1, dmg: 1, punch: 1, pspeed: 1, reach: 1, burst: 1, brange: 1, bcd: 1, charges: 1, recall: 1, speed: 1, magnet: 1, regen: 1, crit: 0.06, critd: 0.6, luck: 1, ore: 1, xp: 1, abcd: 1, armor: 0 };
 export const PLAIN: Load = { add: {}, weapon: 'hlina', sem: 'hlina', srdce: 'balvan', sets: {}, uni: [], clay: 14, words: {} };
-export type Phase = 'pad' | 'boj' | 'volno' | 'skok' | 'konec';
+export type Phase = 'dilna' | 'pad' | 'boj' | 'volno' | 'skok' | 'konec';
 export interface Goal { k: 'ruda' | 'hnizda' | 'pec' | 'pan' | 'vlny'; have: number; need: number; m: number }
 
 export class World {
@@ -37,7 +37,7 @@ export class World {
   constructor(readonly mis: Mission, readonly load: Load = PLAIN) {
     this.R = new Rng(mis.seed); this.mod = new Set(mis.mods); this.region = REGIONS[mis.region]; this.weapon = WEAPONS[load.weapon] ?? WEAPONS.hlina; this.recalc();
     this.g = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, a: 0, pa: 0, aim: 0, st: 'cely', t: 0, inv: 1.5, wound: 0, ch: this.s.charges, cht: 0, sw: 0, swn: 0, hand: 0, hitT: 0, wait: null, dx: 1, dy: 0, dd: 0, n: 0, regen: 0, calm: 9, rhythm: 9, chain: 0, ab: [0, 0], bareT: 0, z: 0, x0: 0, y0: 0, pw: 1, pwk: 1, rage: 0, ally: 0 };
-    for (let i = 0; i < load.clay; i++) this.attach(this.piece(MI.hlina, 0, 0, 0)); this.rerolls = load.rerolls ?? 1; const D = new Rng(mis.seed ^ 0x5bd1e995); for (const c of dropTable(mis)) if (D.chance(Math.min(0.95, c.p))) this.plan.push({ f: mis.kind === 'lov' && c.k.startsWith('u_') ? mis.floors - 1 : mis.floors - 1 - Math.floor(D.next() ** 1.4 * mis.floors), k: c.k, r: rollRar(D, missionLuck(mis) * this.s.luck) }); let st = load.start ?? 0; if (st && load.word && WORDS[load.word]) { this.words[load.word] = 1; st--; this.recalc(); } this.picks = st + (this.mod.has('napisy') ? 2 : 0); this.enter(0, 'zila');
+    for (let i = 0; i < (mis.home ? this.s.cap : load.clay); i++) this.attach(this.piece(MI.hlina, 0, 0, 0)); this.rerolls = load.rerolls ?? 1; const D = new Rng(mis.seed ^ 0x5bd1e995); if (!mis.home) for (const c of dropTable(mis)) if (D.chance(Math.min(0.95, c.p))) this.plan.push({ f: mis.kind === 'lov' && c.k.startsWith('u_') ? mis.floors - 1 : mis.floors - 1 - Math.floor(D.next() ** 1.4 * mis.floors), k: c.k, r: rollRar(D, missionLuck(mis) * this.s.luck) }); let st = load.start ?? 0; if (st && load.word && WORDS[load.word]) { this.words[load.word] = 1; st--; this.recalc(); } this.picks = st + (this.mod.has('napisy') ? 2 : 0); this.enter(0, 'zila');
   }
   id(): number { return this.nid++; }
   after(t: number, f: () => void): void { this.later.push({ t, f }); }
@@ -94,14 +94,20 @@ export class World {
   choose(id: string): void { if (!this.offer?.includes(id)) return; this.offer = null; this.picks = Math.max(0, this.picks - 1); this.words[id] = (this.words[id] ?? 0) + 1; const c = this.s.charges; this.recalc(); this.g.ch += this.s.charges - c; if (id === 'telo') this.spill(MI.hlina, this.g.x, this.g.y, 4, false, 2); while (this.g.n > this.s.cap) { const p = this.kusy.filter(q => q.st === 0).sort((a, b) => b.slot - a.slot)[0]; if (!p) break; p.st = 2; p.t = 5; this.g.n--; } this.say('slovo', this.g.x, this.g.y, this.words[id], 0, id); }
 
   /* ───────────── floors ───────────── */
+  /** The workshop: stations on their places, the golem in the middle, nobody to fight. */
+  private atHome(H: Record<string, number>): void {
+    const C = (this.cave = new Cave(this.R, 'dilna', 4242, 1)), g = this.g, put = (k: string, x: number, y: number, a: number, s = 1, light = 0): void => { this.props.push({ k, x, y, a, s, r: 0.05, hp: 0, id: this.id(), hit: 0, solid: false, light }); }; this.props = []; this.foes = []; this.phase = 'dilna'; for (const k in PLACES) { const [x, y, a] = PLACES[k]; put(k === 'sachta' ? 'd_sachta' : `d_${PART[k]}${Math.min(k === 'hliniste' ? 2 : 3, H[k] ?? 0)}`, x, y, a, 1, 4); } if ((H.permonici ?? 0) > 0) put('d_vozik', -9.2, 0.7, 0.5); for (const [k, x, y, a, s] of [['sud', 3.1, -5.9, 0, 1], ['sud', 3.9, -5.5, 1, 0.9], ['bedna', -3.4, -5.9, 0.3, 1], ['bedna', 9.1, 2.9, 0.7, 0.95], ['sud', 9.9, 2.4, 0, 0.9], ['sut', -10.2, 3.2, 0, 0.8]] as const) put(k, x, y, a, s); for (const [x, y] of [[-3.6, 3.4], [2.9, -3.6], [8.6, -4.4], [-9.4, -3.6], [2.4, 3.6]]) put('svice', x, y, x, 1, 1); for (const [x, y] of [[-3.3, -7.4], [3.3, -7.4]]) { const s = C.spot(0.3, 0.7, (X, Y) => Math.hypot(X - x, Y - y) < 1.6, 4000); if (s) put('pochoden', s.x, s.y, s.a, 1, 1); }
+    g.x = g.px = 0; g.y = g.py = 0.6; g.a = g.pa = Math.PI / 2; g.st = 'cely'; g.t = 9; g.inv = 9; g.n = this.kusy.length;
+  }
   enter(i: number, door: Door): void {
+    if (this.mis.home) { this.atHome(this.mis.home); return; }
     this.floor = i; this.door = door; this.foes = []; this.shots = []; this.orbs = []; this.zones = []; this.tele = []; this.pals = []; this.gates = []; this.drops = []; this.pec = null; this.props = []; this.later = []; this.beam = null; this.queue = []; this.boss = null; const last = i === this.mis.floors - 1, R = this.R, K = this.mis.kind, boss = last && K === 'lov', shape: Shape = boss ? 'arena' : i === 0 ? 'sin' : R.pick(SHAPES), C = (this.cave = new Cave(R, shape, this.mis.seed + i * 977, boss ? 1.08 : 1.14)), g = this.g; g.x = g.px = C.start.x; g.y = g.py = C.start.y; g.vx = g.vy = 0; g.z = 0;
     this.furnish(last, boss); if (door === 'vyhen') { const need = this.s.cap - this.kusy.filter(p => p.st === 0).length; for (let n = 0; n < need; n++) this.attach(this.piece(MI.hlina, 0, 0, 0)); this.g.wound = 0; this.seals = Math.min(3, this.seals + 1); }
     this.kusy = this.kusy.filter(p => p.st === 0); let n = 0; for (const p of this.kusy) { const a = R.range(0, TAU), r = R.range(0.3, 2.2); p.st = 1; p.t = -0.02 * n++; p.x = p.px = g.x + Math.cos(a) * r; p.y = p.py = g.y + Math.sin(a) * r; p.z = p.pz = 9 + n * 0.32 + R.range(0, 2); p.vx = p.vy = 0; p.vz = -9; p.pw = 0; p.hit.length = 0; } g.n = 0; g.st = 'pad'; g.t = 0; g.inv = 2.2; this.phase = 'pad'; this.pt = 0; this.wave = 0; this.waves = boss ? 1 : K === 'hnizda' ? 2 : Math.min(4, 3 + (i > 3 ? 1 : 0)); this.lull = 0.6; this.wt = 0; this.say('patro', g.x, g.y, i, last ? 1 : 0, door); C.flow(g.x, g.y);
   }
   private furnish(last: boolean, boss: boolean): void {
     const C = this.cave, R = this.R, D = this.region, put = (k: string, x: number, y: number, a: number, s: number, r: number, hp: number, solid = true): Prop => { const p: Prop = { k, x, y, a, s, r, hp, id: this.id(), hit: 0, solid }; this.props.push(p); return p; }, gap = (x: number, y: number, r: number): boolean => dist(x, y, C.start.x, C.start.y) > 2.6 + r && this.props.every(p => dist(p.x, p.y, x, y) > r + p.r + 0.5); const K = this.mis.kind, rich = this.door === 'zila' ? 2 : 1, metal = MI[D.metal];
-    if (K === 'obrana' && !boss) { const s = C.spot(3.4, 9, (x, y) => dist(x, y, C.start.x, C.start.y) > 5) ?? C.spot(2.6, 9) ?? { x: C.start.x + 3, y: C.start.y, a: 0, r: 3 }; this.pec = put('tavici_pec', s.x, s.y, 0, 1, 0.85, 0); this.pec.light = 3; C.block(s.x, s.y, 0.8); }
+    if (K === 'obrana' && !boss) { const s = C.spot(3.4, 9, (x, y) => dist(x, y, C.start.x, C.start.y) > 5) ?? C.spot(2.6, 9) ?? { x: C.start.x + 3, y: C.start.y, a: 0, r: 3 }; this.pec = put('pec', s.x, s.y, 0, 1, 0.85, 0); this.pec.light = 3; C.block(s.x, s.y, 0.8); }
     /* lights first: they carry the mood */ const nl = boss ? 6 : Math.round(C.area / 62); for (let i = 0; i < nl; i++) { const t = D.lights[i % D.lights.length], wall = t === 'pochoden', s = C.spot(wall ? 0.32 : 0.7, wall ? 0.62 : 1.5, (x, y) => this.props.every(p => !p.light || dist(p.x, p.y, x, y) > 6.5) && gap(x, y, 0.3)); if (s) { const p = put(t, s.x, s.y, s.a, 1, 0.3, 0, !wall); p.light = 1; } }
     const veins = boss ? 0 : (K === 'tezba' ? 4 : 2) * rich + 1, V = (m: number, n: number): void => { for (let i = 0; i < n; i++) { const s = C.spot(1.0, 2.6, (x, y) => gap(x, y, 1.6) && this.props.every(p => p.k !== 'zila' || dist(p.x, p.y, x, y) > 4)); if (!s) break; const p = put('zila', s.x, s.y, R.range(0, TAU), R.range(0.9, 1.15), 0.72, 46 + 10 * this.floor); p.m = m; p.left = p.full = MATS[m].tier >= 2 ? 2 + R.int(2) : Math.round((5 + R.int(2)) * this.s.ore * (this.mod.has('zila') ? 1.5 : 1)); p.max = p.hp; } }; V(metal, veins); V(MI.kamen, boss ? 0 : 1 + R.int(2)); V(MI.uhli, boss ? 0 : R.int(2) + 1); if (!boss && R.chance(0.05 * (this.floor + 1) * this.s.luck)) V(MI.granat, 1);
     if (K === 'hnizda' && !boss) for (let i = 0; i < 3; i++) { const s = C.spot(1.6, 5, (x, y) => gap(x, y, 1.6) && dist(x, y, C.start.x, C.start.y) > 8); if (s) this.spawn('hnizdo', s.x, s.y, 0); }
@@ -140,7 +146,7 @@ export class World {
 
   /* ───────────── one step ───────────── */
   step(q: Input): void {
-    this.tick++; this.pt += DT; this.stat.time += DT; const g = this.g; if (this.phase === 'konec') return;
+    this.tick++; this.pt += DT; this.stat.time += DT; const g = this.g; if (this.phase === 'konec') return; if (this.phase === 'dilna') { golemStep(this, q); this.pieces(); for (const p of this.pals) { p.px = p.x; p.py = p.y; } return; }
     if (this.phase === 'skok') { for (const p of this.kusy) if (p.st === 1) { p.px = p.x; p.py = p.y; p.pz = p.z; p.vz -= 26 * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.z += p.vz * DT; } g.px = g.x; g.py = g.y; g.x += (g.x0 - g.x) * 0.12; g.y += (g.y0 - g.y) * 0.12; g.z -= DT * (2 + this.pt * 16); if (this.pt > 0.95) { for (const d of this.drops) this.loot.push({ k: d.k, r: d.r }); this.drops = []; for (const p of this.kusy) { if (p.st === 1) p.st = 0; } if (this.door === 'vytah') this.finish(true); else { if (this.door === 'slovo') this.picks++; this.enter(this.floor + 1, this.door); } } return; }
     if (this.phase === 'pad' && g.st === 'cely') { this.phase = 'boj'; this.pt = 0; }
     if (this.tick % 10 === 0) this.cave.flow(g.x, g.y); golemStep(this, q); foesStep(this); this.pieces(); this.rest(); this.waves_(); if (this.gates.length && this.phase === 'volno') this.doors(); if (this.comboT > 0) { this.comboT -= DT; if (this.comboT <= 0) this.combo = 0; }

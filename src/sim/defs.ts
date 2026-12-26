@@ -107,13 +107,16 @@ export const MISSIONS: Record<MisKind, { n: string; d: string }> = {
   obrana: { n: 'Obrana', d: 'Drž se u tavicí pece, dokud nedotaví.' },
   lov: { n: 'Lov', d: 'Prokousej se dolů a skol pána hlubiny.' },
 };
-export interface Mission { region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[] }
+export interface Mission { /** the workshop instead of a mission: stage of every station */ home?: Record<string, number>; region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[] }
 /** What makes a mission different: a danger and what it pays. */
 export interface Mod { id: string; n: string; d: string; loot: number; from: number; good?: boolean }
 export const MODS: Record<string, Mod> = Object.fromEntries(([
   { id: 'zila', n: 'Bohatá ložiska', d: 'V každém patře o polovinu víc rudy.', loot: 0, from: 1, good: true }, { id: 'napisy', n: 'Nápisy na zdech', d: 'Začínáš se dvěma slovy navíc.', loot: 0, from: 2, good: true },
   { id: 'krysy', n: 'Přemnožení', d: 'Nepřátel je o třetinu víc.', loot: 0.25, from: 2 }, { id: 'tma', n: 'Hustá tma', d: 'Tvoje světlo dosvítí jen na pár kroků.', loot: 0.25, from: 2 }, { id: 'silni', n: 'Strážci', d: 'V každém patře čeká silný strážce.', loot: 0.35, from: 3 }, { id: 'krehky', n: 'Křehká hlína', d: 'Kusy na tobě vydrží o čtvrtinu míň.', loot: 0.35, from: 4 }, { id: 'zurivi', n: 'Zuřivci', d: 'Nepřátelé jsou o pětinu rychlejší.', loot: 0.4, from: 5 }, { id: 'mlceni', n: 'Mlčení', d: 'Schopnosti se obnovují dvakrát pomaleji.', loot: 0.3, from: 6 },
 ] as Mod[]).map(m => [m.id, m]));
+/** Where the stations of the workshop stand: x, y, turn. */
+export const PLACES: Record<string, [number, number, number]> = { pec: [-6.4, -4.4, 0.12], kovadlina: [-4.2, -1.5, 0.35], orloj: [0, -6.2, 0], skriptorium: [6.4, -4.6, -0.12], alembik: [10.6, -1.6, -0.5], permonici: [-11.2, -1.4, 0.6], hliniste: [-6.6, 2.7, 0.2], sachta: [5.6, 2.4, 0] };
+export const PART: Record<string, string> = { pec: 'pec', kovadlina: 'kov', orloj: 'orl', skriptorium: 'skr', alembik: 'ale', permonici: 'per', hliniste: 'hli' };
 export const SHAPES: Shape[] = ['sin', 'dvoj', 'prsten', 'chodba', 'kriz'];
 /** What waits behind the next shaft. */
 export type Door = 'vyhen' | 'zila' | 'slovo' | 'truhla' | 'prokleti' | 'vytah' | 'boss';
