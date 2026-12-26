@@ -6,6 +6,8 @@ import { news, type Save } from '../meta/meta.js';
 import type { Portraits } from '../gfx/portrait.js';
 import type { Home, Tab } from '../app/home.js';
 import { sound } from '../audio/audio.js';
+import type { Druh } from '../sim/znaky.js';
+import { follow } from './bits.js';
 import { btn, h, ico, tap } from './dom.js';
 import { missions } from './mise.js';
 import { forge } from './vyroba.js';
@@ -18,15 +20,15 @@ export interface Ctx { s: Save; P: Portraits; R: Rng; home: Home; play: (m: Miss
 const TABS: [Tab, string, string][] = [['mise', 'Výpravy', 'mise'], ['vyroba', 'Výroba', 'vyroba'], ['vybava', 'Výbava', 'vybava'], ['dilna', 'Dílna', 'zakladna'], ['kniha', 'Kniha', 'kniha']];
 export class Base {
   readonly el = h('div', 'zaklad'); private rail = h('nav', 'zebrik'); readonly main = h('main', 'plocha'); private tabs = new Map<Tab, HTMLElement>(); private over: HTMLElement | null = null; private note = h('div', 'vzkaz'); private nt = 0; tab: Tab = 'mise';
-  /* what is chosen on each screen */ slot: SlotId = 'hlava'; sel = 0; make = ''; set = 0; page = 'ukoly'; private last: Element | null = null;
+  /* what is chosen on each screen */ slot: SlotId = 'hlava'; sel = 0; make = ''; set = 0; kind = 'sady'; view: 'vec' | 'znaky' | 'styl' = 'vec'; cat: Druh = 'pest'; way = ''; page = 'ukoly'; private last: Element | null = null;
   constructor(readonly c: Ctx) {
     this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.rail.append(S); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, this.note);
   }
-  show(t: Tab = this.tab): void { this.sheet(null); this.tab = t; this.c.home.go(t); this.draw(); }
+  show(t: Tab = this.tab): void { this.sheet(null); this.view = 'vec'; this.tab = t; this.c.home.go(t); this.draw(); }
   /** Draws the open screen again after every change. */
   draw(): void {
     const { s } = this.c, N = news(s, Date.now()); for (const [t, b] of this.tabs) { b.classList.toggle('ma', t === this.tab); b.setAttribute('aria-current', t === this.tab ? 'page' : 'false'); b.classList.toggle('neco', t === 'vybava' ? N.vybava > 0 : t === 'dilna' ? N.zakladna > 0 : t === 'kniha' ? N.kniha > 0 : false); }
-    const keep = [...this.main.querySelectorAll<HTMLElement>('.rol')].map(e => [e.dataset.k, e.scrollLeft, e.scrollTop] as const); this.main.textContent = ''; this.main.dataset.t = this.tab; this.main.append(...(this.tab === 'mise' ? missions(this) : this.tab === 'vyroba' ? forge(this) : this.tab === 'vybava' ? gear(this) : this.tab === 'dilna' ? works(this) : book(this))); for (const [k, x, y] of keep) { const e = k ? this.main.querySelector<HTMLElement>(`.rol[data-k="${k}"]`) : null; if (e) { e.scrollLeft = x; e.scrollTop = y; } }
+    const keep = [...this.main.querySelectorAll<HTMLElement>('.rol')].map(e => [e.dataset.k, e.scrollLeft, e.scrollTop] as const); this.main.textContent = ''; follow(s.styl); this.main.dataset.t = this.tab; this.main.append(...(this.tab === 'mise' ? missions(this) : this.tab === 'vyroba' ? forge(this) : this.tab === 'vybava' ? gear(this) : this.tab === 'dilna' ? works(this) : book(this))); for (const [k, x, y] of keep) { const e = k ? this.main.querySelector<HTMLElement>(`.rol[data-k="${k}"]`) : null; if (e) { e.scrollLeft = x; e.scrollTop = y; } }
     /* the camera looks into the part that no panel covers */ const p = this.main.querySelector('.pult'); if (p) { const r = p.getBoundingClientRect(), l = this.rail.getBoundingClientRect().right; this.c.home.mid = (l + r.left) / 2 / innerWidth - 0.5; }
   }
   /** After a purchase: save, show, sound. */

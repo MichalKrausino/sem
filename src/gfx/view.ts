@@ -4,7 +4,7 @@ import { REGIONS } from '../sim/defs.js';
 import type { Cave } from '../sim/cave.js';
 import type { Pal, World } from '../sim/world.js';
 import { Assets } from './assets.js';
-import { Batch, MAXI, freeAll, mk, ry, rz, sc, type Put } from './batch.js';
+import { Batch, MAXI, freeAll, mk, ry, rz, sc } from './batch.js';
 import { walls } from './cavemesh.js';
 import { DOORC, Fx, rgb, type RGB } from './fx.js';
 import { clouds, m4, mul, perspective, program, texture, lookAt, type GL, type Prog } from './gl.js';
@@ -12,17 +12,12 @@ import { GolemRig } from './golemrig.js';
 import { Pace } from './pace.js';
 import { Pen, drawFoe } from './rigs.js';
 import { skinOf } from './skins.js';
-import { FOES, MI, type FoeDef } from '../sim/defs.js';
+import { CAT, LOOK } from './looks.js';
+import { FOES, MI } from '../sim/defs.js';
 import type { Foe } from '../sim/foes.js';
 import * as SH from './shaders.js';
 
 const LW = 448, LH = 272, CW = 1024, CH = 320, RW = 36, RH = 21.86, QMAX = 1700, LMAX = 160, MMAX = 200;
-/** Which creature stands for which helper, how big and in what colours. */
-const CAT = { k: 'kocour', n: '', hp: 1, sp: 1, r: 0.3, h: 0.6, dmg: 0, reach: 1, wind: 0.3, rec: 0.4, xp: 0, cost: 0, mass: 1, ai: 'honi', txt: '' } as FoeDef;
-const LOOK: Record<string, { k: string; s: number; o: Put; f?: number }> = {
-  pomocnik: { k: 'permonik', s: 0.92, o: { tint: 0x9fd4ff, glow: 0x6fc4ff, crack: 0.7 } }, havir: { k: 'permonik', s: 0.92, o: {} }, kostlivec: { k: 'kostlivec', s: 1, o: { tint: 0xeef6cc, glow: 0xdcff8a, crack: 0.55 } }, vlcek: { k: 'vlk', s: 1.15, o: { tint: 0x9fc4ff, glow: 0x6fa8ff, crack: 0.8 }, f: 0.45 }, strelec: { k: 'strelec', s: 0.95, o: { tint: 0xcfe0ff, glow: 0x5c9cff, crack: 0.35 } },
-  permonik: { k: 'permonik', s: 0.86, o: { tint: 0xffe6bc } }, kocour: { k: 'kocour', s: 1.15, o: { glow: 0xb8ff5a } }, netopyr: { k: 'netopyr', s: 1.15, o: { tint: 0xd8a0b0, glow: 0xff5060 } }, vlce: { k: 'vlk', s: 0.86, o: { tint: 0xd8e0f0, glow: 0x7fd0ff } }, bludicka: { k: 'bludicka', s: 0.85, o: { tint: 0xffffff } }, havran: { k: 'havran', s: 1.2, o: { glow: 0xc090ff } }, vojacek: { k: 'strelec', s: 0.8, o: { tint: 0xffe0b0, glow: 0xffc050 } }, kapka: { k: 'kapka', s: 0.72, o: {} }, macarat: { k: 'macarat', s: 0.85, o: { tint: 0xffe8f0 } }, brouk: { k: 'brouk', s: 1.35, o: { glow: 0xffd060 } }, golem: { k: 'zmetek', s: 0.74, o: { tint: 0xe8c8a0, glow: 0xff9a3c, crack: 0.75 } },
-};
 export interface Aiming { dx: number; dy: number; d: number; r: number; way: boolean; c: RGB }
 export class View {
   readonly gl: GL; A: Assets; B: Batch; G: Batch; rig = new GolemRig(); /** the quicksilver lord fights in the shape of the golem */ private mirror = new GolemRig(); private mirW: World | null = null; private mirB = -1; fx: Fx; pen: Pen; pace = new Pace(1); private pr: Record<string, () => Prog> = {}; private ok: Record<string, Prog> = {}; private quad!: WebGLVertexArrayObject; private qb!: WebGLBuffer; private it!: WebGLTexture; private lm!: WebGLTexture; private lmF!: WebGLFramebuffer; private cyl: { t: WebGLTexture; f: WebGLFramebuffer; w: number; h: number }[] = []; private nz!: WebGLTexture; private air: { t: WebGLTexture; f: WebGLFramebuffer; w: number; h: number }[] = []; private vp2 = m4(); private beams: number[] = []; private discs = new Float32Array(SH.DISCS * 4); private nd = 0; /** thickness of the air, 0 switches it off */ mist = 1; private cav!: WebGLTexture; private wv: WebGLVertexArrayObject | null = null; private wb: WebGLBuffer[] = []; private wn = 0; private cave: Cave | null = null;
