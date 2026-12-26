@@ -32,6 +32,8 @@ export class Sound {
     } catch { this.c = null; }
   }
   level(m: number, s: number): void { this.vm = m; this.vs = s; if (!this.c) return; const t = this.c.currentTime; this.mus.gain.setTargetAtTime(m * m, t, 0.05); this.sfx.gain.setTargetAtTime(s * s, t, 0.05); }
+  /** An iPhone set to silent keeps the game silent too, unless he wants otherwise. */
+  static readonly silent = 'audioSession' in navigator; loud(on: boolean): void { const a = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (a) try { a.type = on ? 'playback' : 'auto'; } catch { /* an older system */ } }
   pause(on: boolean): void { this.off = on; if (!this.c) return; if (on) void this.c.suspend().catch(() => {}); else void this.c.resume().catch(() => {}); }
   /** Which song belongs here. */
   song(k: string, o: Parameters<Music['play']>[1] = {}): void { this.want = [k, o]; this.heat = o?.lv ?? 0; this.boss = false; this.mad = false; this.rest = 0; this.band?.play(k, o); this.band?.muffle(20000); }

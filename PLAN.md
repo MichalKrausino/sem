@@ -18,12 +18,29 @@
 TS (strict) -> esbuild -> web/. Simulace src/sim bez DOM, krok 1/60 s, vlastní RNG, hraje ji i robot v Node. WebGL2 vlastní engine. UI = DOM nad plátnem. Česky.
 Svět: 1 j. = 1 m, sim x,y = zem, render X,Z (y sim -> Z, k divákovi), Y nahoru. Všechno je z tuhých dílů (golem, nepřátelé, kulisy) -> instancování.
 
-## Progres (návrh, čísla ladí roboti)
-Díly: hlava (kapacita), trup (odolnost), pěsti (zbraň, poškození pěstí), nohy (rychlost, zbroj), srdce (rozpad + schopnost B), šém (všechno poškození + schopnost A).
-Kus: {id, k základ, r rarita 0-4, lv, a:[vlastnost, hod]}. Síla P = (10+4*lv)*[1,1.25,1.55,1.9,2.4]. Strop úrovně 10/20/30/40/50 podle rarity a kovadliny.
-Sety = planety a kovy: Mars železo Praha · Luna stříbro Kutná Hora · Venuše měď Krkonoše (Obří důl) · Jupiter cín Cínovec · Merkur rtuť Jedová hora · Saturn olovo Březové Hory · Slunce zlato Jílové. Bonusy za 2 a 4 díly. Relikvie = jedinečné kusy od bossů.
-Drahokamy = brány rarity: granát -> Epic, vltavín -> Legendary, kámen mudrců -> Mastery.
-Obtížnost = hodina orloje 1..24 (pak dál), HP 1.17^h, rány 1.10^h, kořist +12 %/h. Splněná mise v kraji odemkne další hodinu.
-Mise: 3 nabídky na kraj, délka 3/5/8 pater, předem vidět šance na konkrétní kusy. Lov (boss) po 3 splněných misích v kraji, boss odemkne další kraj.
-Základna: Pec (výroba, šance rarit), Kovadlina (stropy), Skriptorium (nová slova, přehození, první slovo), Hliniště (trvalé tělo), Permoníci (kopou i mimo hru), Orloj (mise).
-Bossové: Praha Smrtka z orloje · Kutná Hora Kostěný lustr · Krkonoše Krakonoš · Cínovec Cínový generál · Jedová hora Rtuťový dvojník · Březové Hory Požírač · Jílové Zlatý lev · potom Hranická propast (nekonečno).
+## Druhé zadání (26. 12. 2026)
+- Maximálně rozšířit obsah, dynamiku, věci a sety. Nepřeplácané, ale s obrovským množstvím možností, kam směřovat: styly hraní, sety, benefity, vedlejší, pasivní a aktivní schopnosti.
+- Komplexně zdokonalit grafiku: velmi atmosférická, práce se světlem a stíny na objemové úrovni.
+- Postup zůstává (staré uložení se převede v `src/app/save.ts`).
+
+## Výbava a možnosti
+Osm míst: hlava (kolik kusů unese), trup (odolnost), pěsti (zbraň), nohy (rychlost, zbroj), srdce (rozpad a schopnost), šém (všechno poškození a schopnost), pojivo (co dělají kusy ve vzduchu), společník.
+Sady: 7 planet (Mars, Luna, Venuše, Jupiter, Merkur, Saturn, Slunce) a 8 bájných (vodník, kosti, vlk, garda, zrcadlo, hlubina, císař, hvězda). Dva a čtyři kusy. Mastery se počítá za dva.
+Znaky (Skriptorium): 42 trvalých vlastností za výkony, místo se platí rydly, deset zákonů mění pravidla a platí jen jeden.
+Slova do šému: 90, z toho 16 vznikne spojením dvou slov. Styl: 16 rádců, kteří ukážou, co k sobě patří.
+
+## Progres (čísla ladí roboti a `test/ekonomika.mjs`)
+Kus: {id, k základ, r rarita 0-4, lv, a:[vlastnost, hod]}. Strop úrovně 10/20/30/40/50 podle rarity a kovadliny.
+Drahokamy = brány rarity: granát -> Epic, vltavín -> Legendary, kámen mudrců (`lapis`) -> Mastery. Přesné ceny: `rarCost`, `upCost`, `craftCost` v `src/meta/meta.ts`.
+Obtížnost = hodina orloje bez stropu. Přiměřená síla: `fairPower` v `src/sim/items.ts`. Od 5. hodiny roste zdraví a rány o něco rychleji.
+Další hodina se otevře po 1 až 10 dokončených výpravách v té nejvyšší (`hourNeed`; lov a osm pater se počítá dvakrát). Kraje začínají v hodině 1, 2, 4, 6, 9, 12, 15.
+Mise: 3 nabídky na kraj, délka 3/5/8 pater, předem vidět šance na konkrétní kusy. Lov (pán kraje) po 3 dokončených výpravách, výhra otevře další kraj.
+Základna: Pec, Kovadlina, Skriptorium, Hliniště, Permoníci, Orloj a další.
+Páni: Praha Smrtka z orloje · Kutná Hora Kostěný lustr · Krkonoše Krakonoš · Cínovec Cínový generál · Jedová hora Rtuťový dvojník · Březové Hory Požírač · Jílové Zlatý lev · Hranická propast bez konce, pán v každém pátém patře.
+Model (zručný hráč): 2. kraj asi za 20 minut, 3. za 1 až 5 h, 7. za 12 až 20 h, první Legendary za 3 až 5 h, první Mastery za 12 až 14 h, celá výbava Mastery za 29 až 43 h.
+
+## Hudba
+Každý kraj má píseň a čtyři hladiny podle divokosti boje (`src/audio/pisne.ts`, `hudba.ts`), páni mají vlastní. Vzorky nástrojů v `assets/kapela.m4a` (vyrábí `music/nastroje.py`).
+
+## Co se nedá ověřit odsud
+Skutečný iPhone (výkon, dotyk, zvuk) a poslech hudby uchem.

@@ -10,24 +10,42 @@ Na iPhonu otevři adresu v Safari, klepni na Sdílet a vyber Přidat na plochu. 
 
 - **Levý palec** běhá. Pěsti buší samy, když je někdo nebo nějaká ruda blízko.
 - **Pravý palec** rozpad: ťuknutím vybuchneš kolem sebe, tažením se přeneseš daným směrem. Kdo ťukne přesně ve chvíli, kdy se skládá, rozpadne se znovu zadarmo.
+- **Dvě schopnosti** vedle rozpadu dává šém a srdce, které máš na sobě.
 - **Tělo je život.** Každá rána urazí kus. Bez kusů zbude jen šém a další rána ho zničí.
 - Co sebereš, to ti zůstane, i když padneš.
 
-Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tlačítko přenos k myši, Q a E schopnosti, Esc pauza.
+Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tlačítko přenos k myši, Q a E schopnosti, Esc pauza a zpět.
+
+## Co ve hře je
+
+7 krajů a bezedná Hranická propast, 5 druhů výprav, lov na pány krajů a denní výprava. 133 kusů výbavy v osmi místech těla, 15 sad, 16 relikvií, 42 znaků (z toho 10 zákonů, které mění pravidla), 90 slov do šému včetně 16 spojených, 16 stylů hry jako rádce. Pět stupňů vzácnosti: Common, Rare, Epic, Legendary, Mastery. Všechno, co může padnout, je vidět předem i se šancí.
 
 ## Z čeho je hra složená
 
 | Složka | Co v ní je |
 | --- | --- |
-| `src/sim` | pravidla bez grafiky: jeskyně, golem, nepřátelé, vlny, slova; hraje je i robot |
-| `src/gfx` | vlastní WebGL 2 engine: mapa světla, stíny vržené golemem, tuhé díly na pružinách, jiskry |
-| `src/ui`, `src/app` | ovládání, obrazovky, ukládání |
-| `src/audio`, `music` | zvuky vyrobené z šumu a znějících těles, hudba |
+| `src/sim` | pravidla bez grafiky: jeskyně, golem, nepřátelé, vlny, slova, znaky, společníci; hraje je i robot |
+| `src/meta` | pravidla mezi výpravami: nabídka, ceny, výroba, úkoly |
+| `src/gfx` | vlastní WebGL 2 engine: světlo golema se stínovou mapou, objemová mlha se světelnými pruhy, kaluže s odleskem, tuhé díly na pružinách |
+| `src/ui`, `src/app` | ovládání, obrazovky, ukládání, záloha postupu, chod bez internetu |
+| `src/audio` | zvuky v prostoru; hudba hraje živě takt po taktu podle divokosti boje |
+| `music` | výroba nástrojů a zvuků v Pythonu |
 | `art` | sochaření dílů a malování povrchů v C++ |
-| `test` | robot, který hraje celé výpravy, a snímky obrazovek |
+| `test` | robot, který hraje celé výpravy i celé kariéry, a snímky obrazovek |
 
-Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydání: `sh tools/deploy.sh "co je nového"`. Vyvážení: `node test/hraj.mjs solid tezba 3 1 8`.
+Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydání: `sh tools/deploy.sh "co je nového"`. Zvuky a nástroje: `sh tools/zvuk.sh`. Soubory na webu mají v názvu otisk obsahu, takže aktualizace stáhne jen to, co se změnilo.
+
+| Zkouška | Co ukáže |
+| --- | --- |
+| `node test/hraj.mjs solid tezba 3 1 8` | robot odehraje osm výprav |
+| `node test/sila.mjs 10 745 solid tezba 8 12` | kolik výprav vyhraje s danou silou v dané hodině |
+| `node test/sady.mjs` | sady proti sobě |
+| `node test/ekonomika.mjs 40 1` | jak rychle roste výbava během čtyřiceti hodin hraní |
+| `node test/jeskyne.mjs` | jestli se dá v každé síni všude dojít |
+| `node test/hudba.mjs vse "0,1,2,3" 8` | písně jako WAV |
+| `node test/aktualizace.mjs` | chod bez internetu a velikost aktualizace |
+| `STEPS=kroky.mjs node test/wk.mjs` | totéž v jádru Safari |
 
 ## Zdroje
 
-Ikony: [game-icons.net](https://game-icons.net) (Lorc, Delapouite, Skoll a další), CC BY 3.0. Písma: New Rocker a Eczar, OFL. Modely, povrchy, zvuky, hudba, příběh i pravidla jsou původní.
+Ikony: [game-icons.net](https://game-icons.net) (Lorc, Delapouite, Skoll a další), CC BY 3.0. Písma: New Rocker a Eczar, OFL. Nahrávky části nástrojů: Versilian Studios (VCSL a VSCO 2 Community Edition), CC0. Modely, povrchy, dudy, niněra, cimbál a sbor, písně, zvuky, příběh i pravidla jsou původní.

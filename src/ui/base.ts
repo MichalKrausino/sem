@@ -34,7 +34,7 @@ export class Base {
   /** After a purchase: save, show, sound. */
   done(k: 'ano' | 'vyroba' | 'ne' | 'dlato' = 'ano'): void { sound.ui(k); this.c.save(); this.c.home.open(this.c.s); this.draw(); }
   /** Something above the screen; null closes it. */
-  sheet(e: HTMLElement | null): void { const was = this.over; was?.remove(); this.over = e; if (e) { if (!was) this.last = document.activeElement; this.el.append(e); (e.querySelector('[data-f]') as HTMLElement | null)?.focus({ preventScroll: true }); } else if (was) (this.last as HTMLElement | null)?.focus?.({ preventScroll: true }); }
+  sheet(e: HTMLElement | null): void { const was = this.over; was?.remove(); this.over = e; /* what lies below cannot be reached meanwhile */ this.rail.inert = this.main.inert = !!e; if (e) { if (!was) this.last = document.activeElement; this.el.append(e); (e.querySelector('[data-f]') as HTMLElement | null)?.focus({ preventScroll: true }); } else if (was) (this.last as HTMLElement | null)?.focus?.({ preventScroll: true }); }
   get busy(): boolean { return !!this.over; }
   say(t: string, bad = false): void { this.note.textContent = t; this.note.className = 'vzkaz je' + (bad ? ' zle' : ''); clearTimeout(this.nt); this.nt = window.setTimeout(() => { this.note.className = 'vzkaz' + (bad ? ' zle' : ''); }, 2600); if (bad) sound.ui('ne'); }
   reveal(L: Item[], o: { title?: string; again?: () => void; done?: () => void } = {}): void { reveal(this, L, o); }
