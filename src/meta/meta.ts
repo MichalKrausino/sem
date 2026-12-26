@@ -7,13 +7,13 @@ import type { Load, Stats, World } from '../sim/world.js';
 export type Cost = [number, number][];
 export interface Save {
   v: 2; mats: number[]; items: Item[]; nid: number; /** what he wears, by slot */ on: number[]; /** levels of the workshop */ up: Record<string, number>; /** deepest hour he may enter */ hour: number; /** regions open */ reg: number; /** finished missions since the last hunt, by region */ done: number[]; slain: number[]; /** offers by region */ off: Mission[][]; at: { reg: number; hour: number };
-  pity: { e: number; l: number }; crafts: number; runs: number; wins: number; kills: number; best: number; time: number; floors: number; topHour: number; /** seconds per floor, measured on him */ pace: number; seen: string[]; foes: Record<string, number>; words: string[]; found: Record<string, number>; quests: { id: string; have: number }[]; qdone: string[]; mine: number; /** idle miners: last visit */ last: number; day: string; ban: string[]; word: string; fresh: number[]; set: { music: number; sound: number; nums: boolean; left: boolean; fps: boolean };
+  pity: { e: number; l: number }; crafts: number; runs: number; wins: number; kills: number; best: number; time: number; floors: number; topHour: number; /** seconds per floor, measured on him */ pace: number; seen: string[]; foes: Record<string, number>; words: string[]; found: Record<string, number>; quests: { id: string; have: number }[]; qdone: string[]; mine: number; /** idle miners: last visit */ last: number; day: string; /** offers changed today */ rr: { day: string; n: number }; ban: string[]; word: string; fresh: number[]; set: { music: number; sound: number; nums: boolean; left: boolean; fps: boolean };
 }
 export const NREG = 7;
 /** Earliest hour of each region. */
 export const BASEH = [1, 2, 4, 6, 8, 10, 12];
 export const hourName = (h: number): string => (h <= 24 ? `${h}. hodina` : `${Math.ceil(h / 24)}. den, ${((h - 1) % 24) + 1}. hodina`);
-export function fresh(): Save { const s: Save = { v: 2, mats: MATS.map(() => 0), items: [], nid: 1, on: [0, 0, 0, 0, 0, 0], up: {}, hour: 1, reg: 1, done: Array(NREG).fill(0), slain: Array(NREG).fill(0), off: Array.from({ length: NREG }, () => []), at: { reg: 0, hour: 1 }, pity: { e: 0, l: 0 }, crafts: 0, runs: 0, wins: 0, kills: 0, best: 0, time: 0, floors: 0, topHour: 0, pace: 62, seen: [], foes: {}, words: [], found: {}, quests: [], qdone: [], mine: 0, last: 0, day: '', ban: [], word: '', fresh: [], set: { music: 0.75, sound: 0.9, nums: true, left: false, fps: false } }; const R = new Rng(7); for (const [i, k] of SLOTS.entries()) { const it = roll(R, `${k}_hlina`, 0, 1); it.a = []; it.id = s.nid++; s.items.push(it); s.on[i] = it.id; s.found[it.k] = 0; } return s; }
+export function fresh(): Save { const s: Save = { v: 2, mats: MATS.map(() => 0), items: [], nid: 1, on: [0, 0, 0, 0, 0, 0], up: {}, hour: 1, reg: 1, done: Array(NREG).fill(0), slain: Array(NREG).fill(0), off: Array.from({ length: NREG }, () => []), at: { reg: 0, hour: 1 }, pity: { e: 0, l: 0 }, crafts: 0, runs: 0, wins: 0, kills: 0, best: 0, time: 0, floors: 0, topHour: 0, pace: 62, seen: [], foes: {}, words: [], found: {}, quests: [], qdone: [], mine: 0, last: 0, day: '', rr: { day: '', n: 0 }, ban: [], word: '', fresh: [], set: { music: 0.75, sound: 0.9, nums: true, left: false, fps: false } }; const R = new Rng(7); for (const [i, k] of SLOTS.entries()) { const it = roll(R, `${k}_hlina`, 0, 1); it.a = []; it.id = s.nid++; s.items.push(it); s.on[i] = it.id; s.found[it.k] = 0; } return s; }
 export const lvl = (s: Save, k: string): number => s.up[k] ?? 0;
 export const item = (s: Save, id: number): Item | null => (id ? s.items.find(i => i.id === id) ?? null : null);
 export const worn = (s: Save): (Item | null)[] => s.on.map(id => item(s, id));
@@ -25,7 +25,7 @@ export interface Built { id: string; n: string; max: number; d: string; now: (l:
 const mc = (a: number, k: number, l: number): number => Math.round(a * k ** l), METALS = REGIONS.map(r => r.metal);
 /** Higher levels ask for metals from further away. */
 const met = (l: number, n: number): Cost => { const i = clamp(Math.floor(l / 2), 0, METALS.length - 1); return i ? [[MI[METALS[i - 1]], Math.round(n * 0.5)], [MI[METALS[i]], Math.round(n * 0.6)]] : [[MI.zelezo, n]]; };
-const C = (l: number, n: number, k = 1.45, gem?: [string, number, number]): Cost => { const o = met(l, mc(n, k, l)); o.push([MI.kamen, mc(n * 0.7, 1.4, l)]); if (l > 1) o.push([MI.uhli, mc(n * 0.35, 1.4, l)]); if (gem && l >= gem[1]) o.push([MI[gem[0]], Math.round(gem[2] * (1 + 0.6 * (l - gem[1])))]); return o; };
+const C = (l: number, n: number, k = 1.45, gem?: [string, number, number]): Cost => { const o = met(l, mc(n, k, l)); o.push([MI.kamen, mc(n * 0.42, 1.38, l)]); if (l > 1) o.push([MI.uhli, mc(n * 0.35, 1.4, l)]); if (gem && l >= gem[1]) o.push([MI[gem[0]], Math.round(gem[2] * (1 + 0.6 * (l - gem[1])))]); return o; };
 const pct = (x: number): string => `${x.toLocaleString('cs', { maximumFractionDigits: 1 })}\u00a0%`;
 export const BUILT: Record<string, Built> = Object.fromEntries(([
   { id: 'pec', n: 'Pec', max: 10, d: 'Čím žhavější pec, tím vzácnější kusy z ní vycházejí.', now: l => `Epic a lepší z výroby: ${pct(odds(craftLuck(l)).slice(2).reduce((a, b) => a + b, 0) * 100)}`, cost: l => C(l, 45, 1.5, ['granat', 3, 3]) },
@@ -33,19 +33,23 @@ export const BUILT: Record<string, Built> = Object.fromEntries(([
   { id: 'skriptorium', n: 'Skriptorium', max: 8, d: 'Písař ti připraví slova, která se v podzemí vepíší do šému.', now: l => [`Slova můžeš vyměnit ${1 + rer(l)}×`, l >= 2 ? 'začínáš s jedním slovem' : '', l >= 4 ? 'vybíráš ze čtyř' : '', l >= 6 ? 'začínáš se dvěma slovy' : ''].filter(Boolean).join(', '), cost: l => C(l, 40, 1.55, ['granat', 2, 3]) },
   { id: 'permonici', n: 'Permoníci', max: 10, d: 'Kopou, i když nehraješ. Rudu ti nechají ve vozíku.', now: l => (l ? `${mineRate(l)} rudy za hodinu, vozík na ${mineCap(l)} hodin` : 'Zatím nikdo nekope'), cost: l => C(l, 40, 1.42) },
   { id: 'alembik', n: 'Alembik', max: 6, d: 'Mění obyčejné kovy ve vzácnější. Čím lepší sklo, tím méně se ztratí.', now: l => (l ? `Za ${swapIn(l)} kovů dostaneš 10 jiných` : 'Zatím stojí studený'), cost: l => C(l, 60, 1.6, ['granat', 1, 4]) },
-  { id: 'orloj', n: 'Orloj', max: 6, d: 'Seřízený orloj ti ukáže lepší výpravy.', now: l => `Kořist z výprav +${6 * l}\u00a0%${l >= 2 ? ', jednu nabídku denně vyměníš' : ''}${l >= 4 ? ', více zvláštních výprav' : ''}`, cost: l => C(l, 55, 1.6, ['granat', 1, 4]) },
+  { id: 'orloj', n: 'Orloj', max: 6, d: 'Seřízený orloj ti ukáže lepší výpravy.', now: l => `Kořist z výprav +${6 * l}\u00a0%${l >= 2 ? `, nabídku výprav vyměníš ${swapsADay(l)}× denně` : ''}${l >= 4 ? ', víc zvláštních výprav' : ''}`, cost: l => C(l, 55, 1.6, ['granat', 1, 4]) },
 ] as Built[]).map(b => [b.id, b]));
 export const craftLuck = (l: number): number => 1 + 0.13 * l;
 const rer = (l: number): number => (l >= 1 ? 1 : 0) + (l >= 3 ? 1 : 0) + (l >= 5 ? 1 : 0) + (l >= 7 ? 1 : 0) + (l >= 8 ? 1 : 0);
 export const mineRate = (l: number): number => Math.round(5 + 4.5 * l + 0.8 * l * l), mineCap = (l: number): number => 6 + l;
+/** How many times a day the clock shows other missions. */
+export const swapsADay = (l: number): number => (l >= 5 ? 3 : l >= 3 ? 2 : l >= 2 ? 1 : 0);
+export const swapsLeft = (s: Save, day: string): number => swapsADay(lvl(s, 'orloj')) - (s.rr.day === day ? s.rr.n : 0);
+export function swapOffers(s: Save, reg: number, day: string, R: Rng): boolean { if (swapsLeft(s, day) <= 0) return false; s.rr = { day, n: (s.rr.day === day ? s.rr.n : 0) + 1 }; s.off[reg] = []; offers(s, reg, R); return true; }
 export const swapIn = (l: number): number => 40 - 4 * l;
 export const maxLv = (s: Save): number => 10 + 5 * lvl(s, 'kovadlina');
 /** Permanent growth of the body in the clay pit. */
 export interface Clay { id: string; n: string; max: number; k: keyof Stats; v: number; t: (v: number) => string }
 export const CLAYS: Clay[] = [
-  { id: 'c_telo', n: 'Větší tělo', max: 10, k: 'cap', v: 1, t: v => `+${v} kusů těla` }, { id: 'c_sila', n: 'Síla', max: 20, k: 'dmg', v: 0.03, t: v => `+${pct(v * 100)} poškození` }, { id: 'c_pevnost', n: 'Pevnost', max: 20, k: 'tough', v: 0.04, t: v => `+${pct(v * 100)} odolnosti` }, { id: 'c_rozpad', n: 'Prudkost', max: 12, k: 'bcd', v: -0.02, t: v => `Rozpad o ${pct(-v * 100)} dřív` }, { id: 'c_ruda', n: 'Hrabivost', max: 15, k: 'ore', v: 0.05, t: v => `+${pct(v * 100)} rudy` }, { id: 'c_stesti', n: 'Štěstí', max: 12, k: 'luck', v: 0.04, t: v => `+${pct(v * 100)} štěstí` },
+  { id: 'c_telo', n: 'Kusů těla', max: 10, k: 'cap', v: 1, t: v => `+${v}` }, { id: 'c_sila', n: 'Poškození', max: 20, k: 'dmg', v: 0.03, t: v => `+${pct(v * 100)}` }, { id: 'c_pevnost', n: 'Odolnost', max: 20, k: 'tough', v: 0.04, t: v => `+${pct(v * 100)}` }, { id: 'c_rozpad', n: 'Čekání na rozpad', max: 12, k: 'bcd', v: -0.02, t: v => `−${pct(-v * 100)}` }, { id: 'c_ruda', n: 'Rudy z žil', max: 15, k: 'ore', v: 0.05, t: v => `+${pct(v * 100)}` }, { id: 'c_stesti', n: 'Štěstí', max: 12, k: 'luck', v: 0.04, t: v => `+${pct(v * 100)}` },
 ];
-export const clayCost = (c: Clay, l: number): Cost => { const n = Math.round((c.max > 12 ? 14 : 22) * 1.24 ** l), o: Cost = [[MI.hlina, n], [MI.kamen, Math.round(n * 1.1)]]; if (l >= 3) o.push(...met(l - 1, Math.round(n * 0.8))); if (l >= 8) o.push([MI.granat, Math.round(2 + (l - 8) * 1.4)]); return o; };
+export const clayCost = (c: Clay, l: number): Cost => { const n = Math.round((c.max > 12 ? 14 : 22) * 1.24 ** l), o: Cost = [[MI.hlina, n], [MI.kamen, Math.round(n * 0.6)]]; if (l >= 3) o.push(...met(l - 1, Math.round(n * 0.8))); if (l >= 8) o.push([MI.granat, Math.round(2 + (l - 8) * 1.4)]); return o; };
 export const perm = (s: Save): Partial<Record<keyof Stats, number>> => { const o: Partial<Record<keyof Stats, number>> = {}; for (const c of CLAYS) { const l = lvl(s, c.id); if (l) o[c.k] = (o[c.k] ?? 0) + c.v * l; } const col = Object.keys(s.found).length; if (col > 6) o.dmg = (o.dmg ?? 0) + 0.005 * (col - 6); return o; };
 export const can = (s: Save, c: Cost): boolean => c.every(([m, n]) => s.mats[m] >= n);
 export const pay = (s: Save, c: Cost): void => { for (const [m, n] of c) s.mats[m] -= n; };
@@ -56,7 +60,7 @@ export function cart(s: Save, now: number): { h: number; full: boolean; n: Cost 
 export function empty(s: Save, now: number): Cost { const c = cart(s, now); if (!c.n.length) return []; for (const [m, n] of c.n) s.mats[m] += n; s.last = now; return c.n; }
 /** Alchemy: many of one metal for ten of another; garnets for moldavite, moldavite for the stone. */
 export interface Swap { from: number; n: number; to: number; m: number }
-export function swaps(s: Save, to: number): Swap[] { const l = lvl(s, 'alembik'); if (!l) return []; if (to === MI.vltavin) return l >= 3 ? [{ from: MI.granat, n: 16 - l, to, m: 1 }] : []; if (to === MI.lapis) return l >= 5 ? [{ from: MI.vltavin, n: 13 - l, to, m: 1 }] : []; if (to === MI.granat) return l >= 2 ? METALS.slice(0, s.reg).map(m => ({ from: MI[m], n: 110 - 8 * l, to, m: 1 })) : []; return METALS.slice(0, s.reg).filter(m => MI[m] !== to).map(m => ({ from: MI[m], n: swapIn(l), to, m: 10 })); }
+export function swaps(s: Save, to: number): Swap[] { const l = lvl(s, 'alembik'); if (!l) return []; if (to === MI.kamen || to === MI.uhli) return METALS.slice(0, s.reg).map(m => ({ from: MI[m], n: 12 - l, to, m: to === MI.kamen ? 12 : 8 })); if (to === MI.vltavin) return l >= 3 ? [{ from: MI.granat, n: 16 - l, to, m: 1 }] : []; if (to === MI.lapis) return l >= 5 ? [{ from: MI.vltavin, n: 13 - l, to, m: 1 }] : []; if (to === MI.granat) return l >= 2 ? METALS.slice(0, s.reg).map(m => ({ from: MI[m], n: 110 - 8 * l, to, m: 1 })) : []; return METALS.slice(0, s.reg).filter(m => MI[m] !== to).map(m => ({ from: MI[m], n: swapIn(l), to, m: 10 })); }
 export function swap(s: Save, q: Swap, k = 1): boolean { if (s.mats[q.from] < q.n * k) return false; s.mats[q.from] -= q.n * k; s.mats[q.to] += q.m * k; quest(s, 'promena', k); return true; }
 
 /* ───────────── things ───────────── */

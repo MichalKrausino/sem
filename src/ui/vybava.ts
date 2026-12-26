@@ -5,7 +5,7 @@ import { BASES, SETS, SLOTN, SLOTS, affText, loadout, lvCap, main, power, setCou
 import { can, item, levelUp, lvl, maxLv, melt, promote, rarCost, reCost, reforge, scrap, slotOf, topLv, upCost, wear, wearing, worn, type Cost } from '../meta/meta.js';
 import { MATS } from '../sim/defs.js';
 import { btn, cnt, h, ico, num, tap } from './dom.js';
-import { GEMS, diff, lacking, price, purse, rarity, tile } from './bits.js';
+import { diff, lacking, price, purse, rarity, tile } from './bits.js';
 import { desk, sheet, type Base } from './base.js';
 import { does, gifts } from './vyroba.js';
 
@@ -15,7 +15,7 @@ export function gear(B: Base): HTMLElement[] {
   const slots = h('div', 'mista', ...SLOTS.map((k, i) => { const q = W[i], t = tile(P, q!.k, q!.r, { lv: q!.lv, on: k === B.slot, label: `${SLOTN[k]}: ${BASES[q!.k].n}`, fresh: s.fresh.some(f => { const e = item(s, f); return e && slotOf(e) === k; }), f: () => { B.slot = k; B.sel = 0; B.draw(); } }); return h('div', 'misto m' + i, t, h('small', '', SLOTN[k])); }));
   const sum = btn('sila', () => B.sheet(stats(B)), h('small', '', 'Síla'), h('b', '', num(totalPower(W)))); sum.setAttribute('aria-label', `Síla ${totalPower(W)}, ukázat všechny vlastnosti`);
   const spare = L.filter(i => !wearing(s, i)), strip = h('div', 'pas rol', ...L.map(i => tile(P, i.k, i.r, { lv: i.lv, on: i === it, worn: i === on, fresh: s.fresh.includes(i.id), label: `${BASES[i.k].n}, ${RAR[i.r]}, ${i.lv}. úroveň`, f: () => { s.fresh = s.fresh.filter(f => f !== i.id); B.sel = i.id; B.draw(); } })), spare.length > 1 ? uklid(B) : null); strip.dataset.k = 'pas' + B.slot; if (it && s.fresh.includes(it.id)) s.fresh = s.fresh.filter(f => f !== it!.id);
-  return [slots, sum, purse(P, s, [...new Set([upCost(it!)[0][0], MI.kamen, MI.uhli, ...GEMS.filter(g => g === MI.granat || s.mats[g])])]), it ? card(B, it, on, strip) : desk(strip, [], [])];
+  return [slots, sum, purse(P, s, [upCost(it!)[0][0], MI.kamen]), it ? card(B, it, on, strip) : desk(strip, [], [])];
 }
 const uklid = (B: Base): HTMLElement => { const b = h('button', 'dl uk', ico('roztavit'), h('small', '', 'Uklidit')); b.type = 'button'; tap(b, () => B.sheet(clean(B))); return b; };
 /** One thing: what it gives, against what he wears, and what can be done. */

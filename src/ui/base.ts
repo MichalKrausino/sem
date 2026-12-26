@@ -20,7 +20,7 @@ export class Base {
   readonly el = h('div', 'zaklad'); private rail = h('nav', 'zebrik'); readonly main = h('main', 'plocha'); private tabs = new Map<Tab, HTMLElement>(); private over: HTMLElement | null = null; private note = h('div', 'vzkaz'); private nt = 0; tab: Tab = 'mise';
   /* what is chosen on each screen */ slot: SlotId = 'hlava'; sel = 0; make = ''; set = 0; page = 'ukoly'; private last: Element | null = null;
   constructor(readonly c: Ctx) {
-    this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('kul nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, S, this.note);
+    this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.rail.append(S); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, this.note);
   }
   show(t: Tab = this.tab): void { this.sheet(null); this.tab = t; this.c.home.go(t); this.draw(); }
   /** Draws the open screen again after every change. */

@@ -45,7 +45,7 @@ void main(){
   vec3 c = base * lit * (1. - metal * .72) + spec * mix(vec3(.25), F0 * 2.4, metal) + base * metal * (lm.rgb * .5 + lit * .28);
   if (gem) { float f = pow(1. - max(dot(N, V), 0.), 2.); vec3 q = base * (lit * .7 + vG.rgb * (.35 + .5 * dv) * (.4 + .6 * self)) + vG.rgb * vG.rgb * f * .9 + spec * 1.4; c = q + base * pow(dv, 3.) * 1.6; }
   /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 k = texture(uCr, uv * .55 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * mix(1.05, 1.75, smoothstep(.55, 1., cr)) * (1. + .22 * sin(uT * 3. + k.b * 12.)); }
-  if (em > .02) { vec3 e = vC.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (2.6 + .5 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
+  if (em > .02) { vec3 e = vC.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (1.6 + .3 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
   c += haze(vP.xz, lm.rgb, vis); c = mix(c, c * 1.6 + vec3(.62, .4, .24), vX.r); o = vec4(tone(c), 1.);
 }`;
 /** Shadow of a part, thrown by the golem's light on the ground. */
@@ -72,8 +72,8 @@ void main(){
   c += haze(p, lm.rgb, vis); c = mix(uFog * .6, c, smoothstep(-.75, -.2, d)); o = vec4(tone(c), 1.);
 }`;
 /* ───────────── walls ───────────── */
-export const WALL_VS = HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aU; uniform mat4 uVP; uniform vec3 uG; uniform float uWH; out vec3 vP; out vec3 vN; out vec3 vU; out float vCut;
-void main(){ vec3 p = aP; /* walls between the camera and the golem step aside */ vec2 e = p.xz - uG.xz; float k = smoothstep(6.2, 2.6, length(e * vec2(.62, .9) - vec2(0., 2.2))) * smoothstep(-.6, 1., e.y); vCut = k; p.y *= mix(1., .16, k); vP = p; vN = aN; vU = aU; gl_Position = uVP * vec4(p, 1.); }`;
+export const WALL_VS = HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aU; uniform mat4 uVP; uniform vec3 uG; uniform float uWH; uniform float uFr; out vec3 vP; out vec3 vN; out vec3 vU; out float vCut;
+void main(){ vec3 p = aP; /* walls between the camera and the golem step aside */ vec2 e = p.xz - uG.xz; float k = smoothstep(6.2, 2.6, length(e * vec2(.62, .9) - vec2(0., 2.2))) * smoothstep(-.6, 1., e.y); k = max(k, smoothstep(uFr, uFr + .8, p.z)); vCut = k; p.y *= mix(1., .16, k); vP = p; vN = aN; vU = aU; gl_Position = uVP * vec4(p, 1.); }`;
 export const WALL_FS = HEAD + LIT + `
 in vec3 vP; in vec3 vN; in vec3 vU; in float vCut; uniform sampler2D uA, uAn, uCr; uniform float uWH; uniform vec3 uTint; out vec4 o;
 void main(){
