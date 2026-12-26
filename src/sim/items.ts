@@ -9,10 +9,10 @@ export const SLOTN: Record<SlotId, string> = { hlava: 'Hlava', trup: 'Trup', pes
 export interface Bonus { d: string; add?: Partial<Record<keyof Stats, number>>; words?: Record<string, number>; flag?: string }
 export interface SetDef { id: string; n: string; sign: string; metal: string; c: number; heart: number; two: Bonus; four: Bonus; /** out of a legend: made from trophies of the lord */ myth?: boolean; region: number; /** trophy it is made of */ tr?: string }
 export const SETS: Record<string, SetDef> = Object.fromEntries([
-  { id: 'mars', n: 'Mars', sign: '♂', metal: 'zelezo', c: 0xd0563c, heart: 0xff5a30, two: { d: 'Bušíš o 20\u00a0% rychleji.', add: { pspeed: 0.2 } }, four: { d: 'Každých 14 zabitých tě na 5\u00a0s rozzuří: bušíš dvakrát rychleji.', flag: 'zurivost' } },
+  { id: 'mars', n: 'Mars', sign: '♂', metal: 'zelezo', c: 0xd0563c, heart: 0xff5a30, two: { d: 'Bušíš o 25\u00a0% rychleji a máš o 8\u00a0% lepší zbroj.', add: { pspeed: 0.25, armor: 0.08 } }, four: { d: 'Každých 12 zabitých tě na 5\u00a0s rozzuří: bušíš dvakrát rychleji.', flag: 'zurivost' } },
   { id: 'luna', n: 'Luna', sign: '☽', metal: 'stribro', c: 0xbcd0ee, heart: 0x8fc0ff, two: { d: 'O 12\u00a0% častěji zasáhneš kriticky.', add: { crit: 0.12 } }, four: { d: 'Kritický zásah zmrazí. Kdo zemře zmrzlý, vstane a bojuje za tebe.', flag: 'uplnek' } },
   { id: 'venuse', n: 'Venuše', sign: '♀', metal: 'med', c: 0xe08a55, heart: 0x4cf0bd, two: { d: 'Úder pěstí přeskočí bleskem na 2 další.', words: { jiskra: 1 } }, four: { d: 'Mezi letícími kusy přeskakují silné výboje.', words: { obvod: 2 } } },
-  { id: 'jupiter', n: 'Jupiter', sign: '♃', metal: 'cin', c: 0x9fb0dc, heart: 0x8f9dff, two: { d: 'Rozpad ubírá o 25\u00a0% víc.', add: { burst: 0.25 } }, four: { d: 'Když se složíš, udeří tři hromy.', words: { hrom: 2 } } },
+  { id: 'jupiter', n: 'Jupiter', sign: '♃', metal: 'cin', c: 0x9fb0dc, heart: 0x8f9dff, two: { d: 'Rozpad ubírá o 30\u00a0% víc.', add: { burst: 0.3 } }, four: { d: 'Když se složíš, udeří čtyři hromy.', words: { hrom: 3 } } },
   { id: 'merkur', n: 'Merkur', sign: '☿', metal: 'rtut', c: 0xc9a8f0, heart: 0xc08cff, two: { d: 'Běháš o 14\u00a0% rychleji.', add: { speed: 0.14 } }, four: { d: 'Rozpad má o jedno nabití víc a zanechá po tobě dvojníka.', add: { charges: 1 }, words: { dvojnik: 1 } } },
   { id: 'saturn', n: 'Saturn', sign: '♄', metal: 'olovo', c: 0x8ea0bf, heart: 0xb8d4ff, two: { d: 'Každý kus na tobě vydrží o 35\u00a0% víc.', add: { tough: 0.35 } }, four: { d: 'Když se složíš, čas kolem tebe se na 1,4\u00a0s zastaví.', flag: 'cas' } },
   { id: 'slunce', n: 'Slunce', sign: '☉', metal: 'zlato', c: 0xffc94a, heart: 0xffd24a, two: { d: 'Pěsti zapalují.', words: { zar: 2 } }, four: { d: 'S plným tělem záříš a pálíš všechny blízko.', flag: 'zare' } },
@@ -94,7 +94,7 @@ export function loadout(on: (Item | null)[], perm: Partial<Record<keyof Stats, n
 }
 export const totalPower = (on: (Item | null)[]): number => on.reduce((a, i) => a + (i ? power(i) : 0), 0);
 /** Strength that makes a mission at this hour fair. */
-export const fairPower = (hour: number, floors: number): number => Math.round((30 + 40 * (hour - 1) + 2.9 * (hour - 1) ** 2) * (0.85 + 0.03 * Math.min(8, floors)));
+export const fairPower = (hour: number, floors: number): number => Math.round((30 + 40 * (hour - 1) + 3.4 * (hour - 1) ** 2) * (0.8 + 0.04 * Math.min(8, floors)));
 
 /* ───────────── chances ───────────── */
 /** Odds of the five rarities; `luck` 1 = plain. */
