@@ -72,7 +72,7 @@ export const GROUND_VS = HEAD + `layout(location=0) in vec2 aP; uniform mat4 uVP
 export const GROUND_FS = HEAD + LIT + `
 in vec3 vP; uniform sampler2D uA, uAn, uBt, uBn, uCr, uRef; uniform mat4 uVP2; uniform vec4 uPit[4]; uniform vec4 uPitC[4]; uniform float uWet; uniform vec3 uTint; out vec4 o;
 void main(){
-  vec2 p = vP.xz; float d = cave(p); if (d < -.75) { vec3 R = textureLod(uBt, p / 5.2, 1.).rgb; o = done(R * R * uAmb * .8 * smoothstep(-4.5, -.9, d) + uFog * .5, vP); return; }
+  vec2 p = vP.xz; float d = cave(p); if (d < -.75) { vec3 R = textureLod(uBt, p / 5.2, 1.).rgb; o = done((R * R * uAmb * 1.6 + uFog * .3) * .3 * smoothstep(-6., -.9, d), vP); return; }
   vec3 V = normalize(uEye - vP); vec3 mac = texture(uCr, p * .021).rgb, mac2 = texture(uCr, p * .083 + .37).rgb;
   vec2 ua = p / 6.2, ub = p / 3.4; float m = smoothstep(.40, .56, mac.b * .55 + mac2.g * .5 + (1. - smoothstep(.2, 1.5, d)) * .24); /* stones stand out of the plane */ float h0 = mix(texture(uAn, ua).b, texture(uBn, ub).b, m); vec2 px = V.xz / max(V.y, .3) * (h0 - .55) * .085; vec2 pp = p + px; ua = pp / 6.2; ub = pp / 3.4;
   vec3 A = texture(uA, ua).rgb, An = texture(uAn, ua).rgb, B = texture(uBt, ub).rgb, Bn = texture(uBn, ub).rgb; m = smoothstep(.40, .56, mac.b * .55 + mac2.g * .5 + (Bn.b - An.b) * .35 + (1. - smoothstep(.2, 1.5, d)) * .24); vec3 alb = mix(A, B, m), nn = mix(An, Bn, m); alb *= uTint; alb *= alb; alb *= .72 + .6 * mac2.g;
@@ -96,7 +96,7 @@ void main(){
   vec3 N = normalize(vN), V = normalize(uEye - vP); vec2 uv = vU.xy / 3.6; vec3 T = normalize(vec3(N.z, 0., -N.x) + 1e-4), Bt = vec3(0., 1., 0.); float h0 = texture(uAn, uv).b; uv += vec2(dot(V, T), V.y) / max(dot(V, N), .35) * (h0 - .55) * .022; vec3 A = texture(uA, uv).rgb * uTint, nn = texture(uAn, uv).rgb; vec2 b = (nn.xy - .5) * 2.; N = normalize(N + T * b.x * .9 - Bt * b.y * .9); vec3 mac = texture(uCr, vU.xy * .05).rgb; vec3 alb = A * A * (.6 + .8 * mac.g);
   float h = vP.y / max(uWH * mix(1., .16, vCut), .1), ao = (.35 + .65 * smoothstep(0., .5, vP.y)) * (.5 + .7 * nn.z), top = vU.z;
   vec2 q = vP.xz + normalize(vN.xz + 1e-4) * .55; vec4 lm = lmap(q + N.xz * .35); vec3 K = uKey.xyz - vP; float d = length(K); K /= d; vec3 sp3 = vP + normalize(vN + 1e-4) * .16; float vis = texture(uLM, lmuv(q)).a * mix(.05, 1., keySh(sp3, .1)) * lant(sp3), nd = max(dot(N, K), 0.) * .94 + .06; vec2 kx = vec2(dot(K, T), K.y) * .02 / max(dot(K, normalize(vN + 1e-4)), .25); float gr = 1. - clamp((texture(uAn, uv + kx).b - nn.z) * 2.2, 0., .75); vec3 key = uKeyC * keyAtt(d * .92) * vis * gr; vec3 lit = uAmb * ao * (1. + .6 * N.y) + key * nd * ao * 1.1 + lm.rgb * ao * (1.1 - .55 * h);
-  vec3 H = normalize(K + V); vec3 c = alb * lit * 1.6 + key * pow(max(dot(N, H), 0.), 26.) * .1; c *= mix(1., .36, smoothstep(.4, 1., h)); /* the rock above, dim under the open dark */ if (top > .01) { vec3 R = textureLod(uA, vP.xz / 3.6, 1.).rgb * uTint, rn = textureLod(uAn, vP.xz / 3.6, 1.).rgb; vec3 cap = R * R * (uAmb * (1.1 + 1.6 * rn.z) + texture(uLM, lmuv(vP.xz)).rgb * .05) + uFog * .3; c = mix(c, mix(cap, uFog * .5, smoothstep(.82, 1., top) * step(.95, top) + smoothstep(.5, .95, top) * .35), smoothstep(0., .3, top)); } o = done(c, vP);
+  vec3 H = normalize(K + V); vec3 c = alb * lit * 1.6 + key * pow(max(dot(N, H), 0.), 26.) * .1; c *= mix(1., .36, smoothstep(.4, 1., h)); /* the rock above, dim under the open dark */ if (top > .01) { vec3 R = textureLod(uA, vP.xz / 3.6, 1.).rgb * uTint, rn = textureLod(uAn, vP.xz / 3.6, 1.).rgb; vec3 cap = R * R * (uAmb * (1.1 + 1.6 * rn.z) + texture(uLM, lmuv(vP.xz)).rgb * .05) + uFog * .3; c = mix(c, cap * mix(1., .3, smoothstep(.4, 1., top)), smoothstep(0., .3, top)); } o = done(c, vP);
 }`;
 /* ───────────── light picture ───────────── */
 /** First layer: which places the golem's light can reach (walls in the way). */
@@ -154,7 +154,7 @@ void main(){
     den *= mix(1., .1 + .9 * smoothstep(uMe.z, uMe.z + 2., dg), uMe.w);
     vec3 q = p - uKey.xyz; float d = length(q), at = keyAtt(d), cv = cave(p.xz); vec4 lm = lmap(p.xz); float sh = lm.a; if (sh > .02 && d < 12.) { sh *= cylB(cylUV(q), (d - .08) / 14.); vec3 g = p - uHrt; float gd = length(g); if (gd < 8.) sh *= mix(1., cylG(cylUV(g), (gd - .05) / 14.), .6); }
     vec3 s = uKeyC * at * sh * .6 + lm.rgb * exp(-abs(p.y - .9) * .75) * .5 + uFog * uMist.w;
-    for (int k = 0; k < uNB; k++) { vec2 a = p.xz - uBeam[k].xy - uBeamD.xy * p.y; float r = length(a) / uBeam[k].z; if (r > 1.) continue; float f = smoothstep(1., .35, r); if (uBeamD.z > 0.) f *= .3 + .7 * smoothstep(.16, .3, abs(fract(a.x * uBeamD.z) - .5)) * smoothstep(.16, .3, abs(fract(a.y * uBeamD.z * .6) - .5)); s += uBeamC * f * uBeam[k].w * 1.5; den += f * uBeam[k].w * .11 * (.4 + 1.2 * n); }
+    for (int k = 0; k < uNB; k++) { vec2 a = p.xz - uBeam[k].xy - uBeamD.xy * p.y; float r = length(a) / uBeam[k].z; if (r > 1.) continue; float f = smoothstep(1., .35, r); if (uBeamD.z > 0.) f *= .3 + .7 * smoothstep(.16, .3, abs(fract(a.x * uBeamD.z) - .5)) * smoothstep(.16, .3, abs(fract(a.y * uBeamD.z * .6) - .5)); s += uBeamC * f * uBeam[k].w * 1.35; den += f * uBeam[k].w * .085 * (.4 + 1.2 * n); }
     den *= smoothstep(-.5, .35, cv) * smoothstep(uTop, uTop * .6, p.y); L += T * s * den * st; T *= exp(-den * st * .55); }
   o = vec4(L, T); }`;
 /** Four taps that take the dither pattern away. */
