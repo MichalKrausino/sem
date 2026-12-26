@@ -26,14 +26,14 @@ Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tla
 | --- | --- |
 | `src/sim` | pravidla bez grafiky: jeskyně, golem, nepřátelé, vlny, slova, znaky, společníci; hraje je i robot |
 | `src/meta` | pravidla mezi výpravami: nabídka, ceny, výroba, úkoly |
-| `src/gfx` | vlastní WebGL 2 engine: světlo golema se stínovou mapou, objemová mlha se světelnými pruhy, kaluže s odleskem, tuhé díly na pružinách |
+| `src/gfx` | vlastní WebGL 2 engine: světlo golema se stínovou mapou, objemová mlha se světelnými pruhy, kaluže s odleskem, tuhé díly na pružinách, plášť z látky, srázy do hlubiny |
 | `src/ui`, `src/app` | ovládání, obrazovky, ukládání, záloha postupu, chod bez internetu |
 | `src/audio` | zvuky v prostoru; hudba hraje živě takt po taktu podle divokosti boje |
 | `music` | výroba nástrojů a zvuků v Pythonu |
-| `art` | sochaření dílů a malování povrchů v C++ |
+| `blender` | všechny tvary, povrchy a obrázky: sochy popsané v Pythonu, vlastní sochař v C++, ruční malba a pečení v Blenderu |
 | `test` | robot, který hraje celé výpravy i celé kariéry, a snímky obrazovek |
 
-Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydání: `sh tools/deploy.sh "co je nového"`. Zvuky a nástroje: `sh tools/zvuk.sh`. Soubory na webu mají v názvu otisk obsahu, takže aktualizace stáhne jen to, co se změnilo.
+Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydání: `sh tools/deploy.sh "co je nového"`. Zvuky a nástroje: `sh tools/zvuk.sh`. Tvary a povrchy: `sh tools/svet.sh` (upeče jen to, co se změnilo). Soubory na webu mají v názvu otisk obsahu, takže aktualizace stáhne jen to, co se změnilo.
 
 | Zkouška | Co ukáže |
 | --- | --- |
@@ -51,4 +51,4 @@ Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydán
 
 ## Zdroje
 
-Ikony: [game-icons.net](https://game-icons.net) (Lorc, Delapouite, Skoll a další), CC BY 3.0. Písma: New Rocker a Eczar, OFL. Nahrávky části nástrojů: Versilian Studios (VCSL a VSCO 2 Community Edition), CC0. Modely, povrchy, dudy, niněra, cimbál a sbor, písně, zvuky, příběh i pravidla jsou původní.
+Ikony: [game-icons.net](https://game-icons.net) (Lorc, Delapouite, Skoll a další), CC BY 3.0. Písma: New Rocker a Eczar, OFL. Nahrávky části nástrojů: Versilian Studios (VCSL a VSCO 2 Community Edition), CC0. Modely a povrchy (tvořené v Blenderu), dudy, niněra, cimbál a sbor, písně, zvuky, příběh i pravidla jsou původní.

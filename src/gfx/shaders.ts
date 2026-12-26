@@ -35,31 +35,42 @@ void inst(out mat3 M, out vec3 T, out uvec4 q){ int i = uB + gl_InstanceID; ivec
 vec4 rgba(uint v){ return vec4(float(v & 255u), float((v >> 8) & 255u), float((v >> 16) & 255u), float(v >> 24)) / 255.; }
 `;
 export const PART_VS = HEAD + INST + `
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM;
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in float aPg; layout(location=4) in float aK;
 uniform mat4 uVP; uniform float uE;
-out vec3 vP; out vec3 vN; out vec3 vO; out vec3 vON; out vec4 vC; out vec4 vM; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS; flat out float vF;
-void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 o = aP * uE; vec3 p = M * o + T; vP = p; vN = M * aN; vS = length(M[0]); vO = o * vS; vON = aN; vC = aC; vM = aM; vT = rgba(q.x); vG = rgba(q.y); vX = rgba(q.z); vF = float(q.w & 255u) / 255.; gl_Position = uVP * vec4(p, 1.); }`;
+out vec3 vP; out vec3 vN; out vec3 vO; out vec2 vU; flat out float vPg; flat out float vK; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS; flat out float vF;
+void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 o = aP * uE; vec3 p = M * o + T; vP = p; vN = M * aN; vS = length(M[0]); vO = o * vS; vU = aU; vPg = aPg; vK = aK; vT = rgba(q.x); vG = rgba(q.y); vX = rgba(q.z); vF = float(q.w & 255u) / 255.; gl_Position = uVP * vec4(p, 1.); }`;
+/** Cloak: knots in the world, look of a part. */
+export const CLOAK_VS = HEAD + `
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; uniform mat4 uVP; uniform vec3 uEye; uniform vec4 uTn; uniform vec3 uGl; uniform float uPg; uniform vec3 uF0; uniform vec3 uF1; uniform float uFl;
+out vec3 vP; out vec3 vN; out vec3 vO; out vec2 vU; flat out float vPg; flat out float vK; flat out vec4 vT; flat out vec4 vG; flat out vec4 vX; flat out float vS; flat out float vF;
+void main(){ vP = aP; vN = dot(aN, uEye - aP) < 0. ? -aN : aN; vO = vec3(aU, 0.); vec3 q = vec3((aU.x - .5) * .84, (.5 - aU.y) * 1.2, 1.); vU = vec2(dot(q, uF0), dot(q, uF1)); vPg = uPg; vK = 2.; vT = vec4(uTn.rgb, 0.); vG = vec4(uGl, 1.); vX = vec4(uFl, 0., 0., 1.); vS = 1.; vF = 0.; gl_Position = uVP * vec4(aP, 1.); }`;
+/** The same painter's part standing in a wall. */ export const zed = (fs: string): string => fs.replace('#version 300 es', '#version 300 es\n#define ZED');
 export const PART_FS = HEAD + LIT + `
-in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vON; in vec4 vC; in vec4 vM; flat in vec4 vT; flat in vec4 vG; flat in vec4 vX; flat in float vS; flat in float vF;
-uniform sampler2DArray uDet; uniform sampler2D uCr; uniform float uHub;
+vec2 onfloor(vec2 p){
+#ifdef ZED
+  float d = cave(p); if (d < .45) { vec2 g = vec2(cave(p + vec2(.35, 0.)) - cave(p - vec2(.35, 0.)), cave(p + vec2(0., .35)) - cave(p - vec2(0., .35))); p += g / max(length(g), .05) * (.5 - d); }
+#endif
+  return p; }
+in vec3 vP; in vec3 vN; in vec3 vO; in vec2 vU; flat in float vPg; flat in float vK; flat in vec4 vT; flat in vec4 vG; flat in vec4 vX; flat in float vS; flat in float vF;
+uniform sampler2DArray uAtl; uniform sampler2D uCr; uniform float uHub;
 out vec4 o;
 void main(){
   if (vF > .004) { /* ghosts: a net of holes */ ivec2 b = ivec2(gl_FragCoord.xy) & 3; int k = b.x ^ b.y; float t = (float(((k & 1) << 3) | ((b.y & 1) << 2) | (k & 2) | ((b.y & 2) >> 1)) + .5) / 16.; if (t < vF) discard; }
-  vec3 N = normalize(vN), V = normalize(uEye - vP); int L = int(vM.a * 255.) >> 4; vec3 an = abs(vON); vec2 uv = an.y > an.x && an.y > an.z ? vO.xz : an.x > an.z ? vO.zy : vO.xy; uv *= .9;
-  float rough = vM.r, metal = vM.g, em = vM.b; float dv = .5; float self = vG.a;
-  if (L > 0) { vec3 t = texture(uDet, vec3(uv, float(L))).rgb; dv = t.r; vec2 b = (t.gb - .5) * (L == 1 || L == 7 ? 1.5 : 1.); vec3 up = abs(N.y) > .9 ? vec3(1,0,0) : vec3(0,1,0), tx = normalize(cross(up, N)), ty = cross(N, tx); N = normalize(N + (tx * b.x + ty * b.y)); }
-  vec3 base = vC.rgb * vT.rgb; base *= base; if (vT.a > .5) { metal = max(metal, vX.b); rough = vX.b > .5 ? vX.a : rough; } base *= .5 + dv * 1.05; float ao = vC.a; bool gem = L == 8;
-  vec3 K = uKey.xyz - vP; float d = length(K); K /= max(d, 1e-3); /* lamps close by colour him, they never wash him out */ float lk = self > .5 ? .42 + metal * 1.1 : .14 + metal * .75; vec4 lm = lmap(vP.xz + N.xz * .45); lm.rgb /= 1. + lk * max(lm.r, max(lm.g, lm.b)); vec3 lit = uAmb * (.75 + .35 * N.y + .5 * max(N.z, 0.)) * ao * 2.1; vec3 spec = vec3(0.); float vis = lm.a; if (self < .5) vis *= mix(.08, 1., keySh(vP + N * .1, .16));
+  /* the painting: colour with its own light, hollows and edges; the fourth channel is shine, and above a half glow */ vec4 tx = texture(uAtl, vec3(vU, vPg)); float al = tx.a * 255., em = max(0., (al - 128.) / 127.), sh = al > 127.5 ? .1 : al / 127.;
+  vec3 N = normalize(vN), V = normalize(uEye - vP); float self = vG.a, metal = smoothstep(.42, .7, sh), rough = 1. - sh * .72, dv = dot(tx.rgb, vec3(.35, .45, .2)); bool gem = vK == 12. || vK == 22. || vK == 19.; if (gem) metal = 0.;
+  vec3 base = tx.rgb * vT.rgb; base *= base; if (vT.a > .5) { metal = max(metal, vX.b); rough = vX.b > .5 ? vX.a : rough; } const float ao = 1.;
+  vec3 K = uKey.xyz - vP; float d = length(K); K /= max(d, 1e-3); /* lamps close by colour him, they never wash him out */ float lk = self > .5 ? .42 + metal * 1.1 : .14 + metal * .75; vec2 fl = onfloor(vP.xz + N.xz * .3); vec4 lm = lmap(fl); lm.rgb /= 1. + lk * max(lm.r, max(lm.g, lm.b)); vec3 lit = uAmb * (.75 + .35 * N.y + .5 * max(N.z, 0.)) * ao * 2.1; vec3 spec = vec3(0.); float vis = lm.a; if (self < .5) vis *= mix(.08, 1., keySh(vP + N * .1, .16));
   float gl = mix(28., 90., 1. - rough); vec3 F0 = mix(vec3(.04), base, metal);
   if (self > .5) { /* the golem is his own lamp: lit from the side of the viewer, burning between the pieces */
-    vec3 A = normalize(vec3(-.45, .85, .55)); float nd = max(dot(N, A), 0.); lit += uSelf * (.92 * nd * nd + .1) * (.25 + .75 * ao); vec3 H = normalize(A + V); spec += uSelf * pow(max(dot(N, H), 0.), gl) * (1.15 - rough) * .9; float in_ = max(dot(N, K), 0.) * exp(-d * 1.5) * 2.6; lit += vG.rgb * vG.rgb * in_ * (.3 + ao); float rim = pow(1. - max(dot(N, V), 0.), 3.); lit += vG.rgb * vG.rgb * rim * .35 * ao; vec3 B = normalize(vec3(.6, .35, -.7)); lit += uAmb * 9. * max(dot(N, B), 0.) * ao;
+    vec3 A = normalize(vec3(-.45, .85, .55)); float nd = max(dot(N, A), 0.); lit += uSelf * (.56 * nd * nd + .16); vec3 H = normalize(A + V); spec += uSelf * pow(max(dot(N, H), 0.), gl) * (1.15 - rough) * .42; float in_ = max(dot(N, K), 0.) * exp(-d * 1.5) * 2.6; lit += vG.rgb * vG.rgb * in_ * (.3 + ao); float rim = pow(1. - max(dot(N, V), 0.), 3.); lit += vG.rgb * vG.rgb * rim * .35 * ao; vec3 B = normalize(vec3(.6, .35, -.7)); lit += uAmb * 9. * max(dot(N, B), 0.) * ao;
   } else {
     float nd = max(dot(N, K) * .86 + .14, 0.), at = keyAtt(d) * vis; lit += uKeyC * at * nd * (.3 + .7 * ao); vec3 H = normalize(K + V); spec += uKeyC * at * pow(max(dot(N, H), 0.), gl) * (1.2 - rough) * 1.6 * step(0., dot(N, K)); float rim = pow(1. - max(dot(N, V), 0.), 3.5); lit += (uKeyC * at * .22 + uAmb * 1.1) * rim * ao; }
   lit += lm.rgb * (.6 + .4 * N.y) * (.35 + .65 * ao); spec += lm.rgb * pow(max(N.y * .6 + dot(N, V) * .4, 0.), 6.) * (1.05 - rough) * .5;
-  vec3 Rf = reflect(-V, N), en = uAmb * mix(.5, 3.4, smoothstep(-.1, .9, Rf.y)); vec3 far = lmap(vP.xz + Rf.xz * 1.9).rgb; en += far / (1. + lk * max(far.r, max(far.g, far.b))) * (1.25 - .5 * abs(Rf.y)); if (self < .5) en += uKeyC * keyAtt(d) * vis * pow(max(dot(Rf, K), 0.), mix(5., 26., 1. - rough)) * 1.7; float fre = .35 + .65 * pow(1. - max(dot(N, V), 0.), 4.); vec3 c = base * lit * (1. - metal * .72) + spec * mix(vec3(.25), F0 * 2.4, metal) + metal * en * mix(base, vec3(dot(base, vec3(.4))), .25) * (.55 + .75 * fre) * (1.25 - rough * .7) * (.35 + .65 * ao) + base * metal * lit * .22;
+  vec3 Rf = reflect(-V, N), en = uAmb * mix(.5, 3.4, smoothstep(-.1, .9, Rf.y)); vec3 far = lmap(onfloor(vP.xz + Rf.xz * 1.9)).rgb; en += far / (1. + lk * max(far.r, max(far.g, far.b))) * (1.25 - .5 * abs(Rf.y)); if (self < .5) en += uKeyC * keyAtt(d) * vis * pow(max(dot(Rf, K), 0.), mix(5., 26., 1. - rough)) * 1.7; float fre = .35 + .65 * pow(1. - max(dot(N, V), 0.), 4.); vec3 c = base * lit * (1. - metal * .12) + spec * mix(vec3(.16), F0 * 1.5, metal) + metal * en * base * (.22 + .5 * fre) * (1.25 - rough * .7);
+  /* bright things stay a colour */ c /= 1. + max(0., max(c.r, max(c.g, c.b)) - .5) * .8;
   if (gem) { float f = pow(1. - max(dot(N, V), 0.), 2.); vec3 q = base * (lit * .7 + vG.rgb * (.35 + .5 * dv) * (.4 + .6 * self)) + vG.rgb * vG.rgb * f * .9 + spec * 1.4; c = q + base * pow(dv, 3.) * 1.6; }
-  /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 k = texture(uCr, uv * .55 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * mix(1.05, 1.75, smoothstep(.55, 1., cr)) * (1. + .22 * sin(uT * 3. + k.b * 12.)); }
-  if (em > .02) { vec3 e = vC.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (1.6 + .3 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
+  /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 an = abs(N); vec2 uv = an.y > an.x && an.y > an.z ? vO.xz : an.x > an.z ? vO.zy : vO.xy; vec3 k = texture(uCr, uv * .5 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * mix(1.05, 1.75, smoothstep(.55, 1., cr)) * (1. + .22 * sin(uT * 3. + k.b * 12.)); }
+  if (em > .02) { vec3 e = tx.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (1.6 + .3 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
   c = mix(c, c * 1.6 + vec3(.62, .4, .24), vX.r); o = done(c, vP);
 }`;
 /** Everything around the golem seen from his light, rolled out on a cylinder. */
@@ -69,34 +80,48 @@ void main(){ mat3 M; vec3 T; uvec4 q; inst(M, T, q); vec3 c = T - uL, p = M * (a
 export const CYL_FS = HEAD + `in float vD; uniform float uNear; void main(){ if (vD < uNear) discard; }`;
 /* ───────────── ground ───────────── */
 export const GROUND_VS = HEAD + `layout(location=0) in vec2 aP; uniform mat4 uVP; uniform vec4 uQ; out vec3 vP; void main(){ vec2 p = uQ.xy + aP * uQ.zw; vP = vec3(p.x, 0., p.y); gl_Position = uVP * vec4(vP, 1.); }`;
-export const GROUND_FS = HEAD + LIT + `
-in vec3 vP; uniform sampler2D uA, uAn, uBt, uBn, uCr, uRef; uniform mat4 uVP2; uniform vec4 uPit[4]; uniform vec4 uPitC[4]; uniform float uWet; uniform vec3 uTint; out vec4 o;
+/* Four painted surfaces of a region in one array: 0 floor, 1 soil, 2 way, 3 rock; the fourth channel is shine, above a half glow. */
+const GR = `
+uniform highp sampler2DArray uGA; uniform highp sampler2DArray uGN; const float PZ = 8.;
+/* rocks: every other tile is a mirror, so nothing repeats in sight */ vec2 mirr(vec2 u, out vec2 s){ vec2 f = floor(u), m = mod(f, 2.); s = 1. - 2. * m; return mix(u - f, 1. - (u - f), m); }
+vec4 gA(vec2 u, float l, vec2 dx, vec2 dy){ return textureGrad(uGA, vec3(u, l), dx, dy); } vec3 gN(vec2 u, float l, vec2 dx, vec2 dy){ return textureGrad(uGN, vec3(u, l), dx, dy).rgb; }
+`;
+export const GROUND_FS = HEAD + LIT + GR + `
+in vec3 vP; uniform sampler2D uCr, uRef, uHall; uniform vec4 uHR; uniform mat4 uVP2; uniform vec4 uPit[4]; uniform vec4 uPitC[4]; uniform float uWet; uniform vec3 uTint; uniform vec3 uDeep; out vec4 o;
 void main(){
-  vec2 p = vP.xz; float d = cave(p); if (d < -.75) { vec3 R = textureLod(uBt, p / 5.2, 1.).rgb; o = done((R * R * uAmb * 1.6 + uFog * .3) * .3 * smoothstep(-6., -.9, d), vP); return; }
-  vec3 V = normalize(uEye - vP); vec3 mac = texture(uCr, p * .021).rgb, mac2 = texture(uCr, p * .083 + .37).rgb;
-  vec2 ua = p / 6.2, ub = p / 3.4; float m = smoothstep(.40, .56, mac.b * .55 + mac2.g * .5 + (1. - smoothstep(.2, 1.5, d)) * .24); /* stones stand out of the plane */ float h0 = mix(texture(uAn, ua).b, texture(uBn, ub).b, m); vec2 px = V.xz / max(V.y, .3) * (h0 - .55) * .085; vec2 pp = p + px; ua = pp / 6.2; ub = pp / 3.4;
-  vec3 A = texture(uA, ua).rgb, An = texture(uAn, ua).rgb, B = texture(uBt, ub).rgb, Bn = texture(uBn, ub).rgb; m = smoothstep(.40, .56, mac.b * .55 + mac2.g * .5 + (Bn.b - An.b) * .35 + (1. - smoothstep(.2, 1.5, d)) * .24); vec3 alb = mix(A, B, m), nn = mix(An, Bn, m); alb *= uTint; alb *= alb; alb *= .72 + .6 * mac2.g;
-  vec2 b = (nn.xy - .5) * 2.; float hgt = nn.z; float wet = uWet * smoothstep(.50, .60, mac2.b * .5 + mac.g * .5) * smoothstep(.62, .40, hgt + (1. - m) * .06); b *= 1. - wet * .92; vec3 N = normalize(vec3(b.x, 1.05, b.y)); alb *= 1. - wet * .5;
-  float edge = smoothstep(-.1, 1.9, d), ao = (.26 + .74 * edge) * (.38 + .82 * hgt);
+  vec2 p = vP.xz; float d = cave(p); vec3 V = normalize(uEye - vP); vec2 dx = dFdx(p) / PZ, dy = dFdy(p) / PZ;
+  if (d < -.015) { /* over the edge: the cliff under the floor, and below it the deep */
+    vec3 dir = -V; float sl = length(dir.xz) / -dir.y, dep = 0., e = d; vec2 w = p, hd = dir.xz / -dir.y; bool hit = false; for (int i = 0; i < 14; i++) { dep += max(.05, -e / sl * .85); w = p + hd * dep; e = cave(w); if (e > -.03) { hit = true; break; } if (dep > 12.) break; }
+    float mist = 1. - exp(-dep * .22); vec3 mv = texture(uCr, w * .035 + vec2(uT * .006, -uT * .004)).rgb; vec3 deep = uFog * .35 + uDeep * uDeep * (.16 + .5 * smoothstep(.3, .75, mv.g * .6 + mv.b * .4)) * .55; vec3 c = deep;
+    if (hit) { vec2 g = vec2(cave(w + vec2(.3, 0.)) - cave(w - vec2(.3, 0.)), cave(w + vec2(0., .3)) - cave(w - vec2(0., .3))); g = -g / max(length(g), .02); float u = abs(g.y) > abs(g.x) ? w.x : w.y; vec2 s, q = mirr(vec2(u, dep) / PZ + .13, s); vec3 A = textureLod(uGA, vec3(q, 3.), 1.).rgb, nn = textureLod(uGN, vec3(q, 3.), 1.).rgb; vec3 N = normalize(vec3(g.x, .12, g.y) + vec3(g.y, 0., -g.x) * (nn.x - .5) * 1.4 + vec3(0., -1., 0.) * (nn.y - .5) * 1.4); vec4 lm = lmap(w - g * .5); vec3 K = uKey.xyz - vec3(w.x, -dep, w.y); float kd = length(K); K /= kd; float rim = smoothstep(.34, .0, dep);
+      vec3 lit = uAmb * (1.15 + .7 * N.y + .5 * max(N.z, 0.)) + (lm.rgb * .55 + uKeyC * keyAtt(kd) * lm.a * (.10 + .5 * max(dot(N, K), 0.))) * exp(-dep * .55) + uDeep * uDeep * .5 * smoothstep(0., 3.5, dep); A *= uTint; c = A * A * lit * 1.5 * (.45 + .75 * nn.z) * (1. + rim * .9); c = mix(c, deep, mist); }
+    o = done(c, vP); return; }
+  vec4 hm = texture(uHall, (p - uHR.xy) * uHR.zw); vec3 mac = texture(uCr, p * .021).rgb, mac2 = texture(uCr, p * .083 + .37).rgb; 
+  /* the same stones laid twice, once turned around: patches of both meet along the joints, so no pattern shows */ vec2 uu = p / PZ; float pick = (mac.g * .55 + mac2.b * .45 - .5) * 5.; float h0 = mix(gN(uu, 0., dx, dy).b, gN(.5 - uu, 0., dx, dy).b, step(0., pick)); /* stones stand out of the plane */ vec2 pp = p + V.xz / max(V.y, .3) * (h0 - .6) * .07, u = pp / PZ, v = .5 - u;
+  vec4 A = gA(u, 0., dx, dy), A2 = gA(v, 0., dx, dy); vec3 nn = gN(u, 0., dx, dy), nm = gN(v, 0., dx, dy); nn.xy -= .5; nm.xy = .5 - nm.xy; float m0 = smoothstep(-.06, .06, pick + (nm.z - nn.z) * .6); A = mix(A, A2, m0); nn = mix(nn, nm, m0); float h = nn.z;
+  if (hm.g > .02) { vec4 C = gA(u, 2., dx, dy); vec3 n2 = gN(u, 2., dx, dy); n2.xy -= .5; float m = smoothstep(-.10, .10, (hm.g * 2. - 1.) * .75 + (n2.z - h) * .5); A = mix(A, C, m); nn = mix(nn, n2, m); h = nn.z; }
+  if (hm.r > .02) { vec2 ub = u + .27; vec4 B = gA(ub, 1., dx, dy); vec3 n1 = gN(ub, 1., dx, dy); n1.xy -= .5; float m = smoothstep(-.13, .13, (hm.r * 2. - 1.) * .8 + (n1.z - h) * .75 + .08); A = mix(A, B, m); nn = mix(nn, n1, m); h = nn.z; }
+  float al = A.a * 255., em = max(0., (al - 128.) / 127.), sh = al > 127.5 ? 0. : al / 127.; vec3 alb = A.rgb * uTint; alb *= alb; alb *= .74 + .5 * mac2.g; alb = mix(alb, alb * vec3(1.12, 1.0, .84), (mac.r - .5) * 1.3); vec2 b = nn.xy * 2.;
+  float wet = uWet * smoothstep(.45, .8, hm.a) * smoothstep(.64, .42, h) * (1. - hm.g); b *= 1. - wet * .92; vec3 N = normalize(vec3(b.x, 1.05, b.y)); alb *= 1. - wet * .45; float ao = (1. - hm.b * .74) * (.66 + .46 * h);
   vec3 K = uKey.xyz - vP; float kd = length(K); K /= kd; float dd = distance(p, uKey.xz); vec4 lm = lmap(p + N.xz * .7); float vis = lm.a * mix(.05, 1., keySh(vec3(p.x, .03, p.y), .05)) * lant(vec3(p.x, .03, p.y));
-  /* small shadows between the stones, long where the light comes low */ vec2 kx = K.xz * .055 / max(K.y, .28); float hs = mix(texture(uAn, ua + kx / 6.2).b, texture(uBn, ub + kx / 3.4).b, m); float gr = 1. - clamp((hs - hgt) * 2.6 * (1. - K.y * .6), 0., .8) * (1. - wet);
-  float nd = max(dot(N, K), 0.) * .86 + .14 * max(K.y, 0.) + .06; vec3 key = uKeyC * keyAtt(dd) * vis * gr; vec3 lit = uAmb * ao * 1.05 + key * nd * ao * 1.12 + lm.rgb * ao * (.5 + .5 * smoothstep(.2, .7, hgt));
-  vec3 H = normalize(K + V); float sp = pow(max(dot(N, H), 0.), mix(22., 190., wet)) * mix(.07, 1.6, wet); float fr = pow(1. - max(dot(N, V), 0.), 2.); vec3 c = alb * lit * 1.4 + key * sp + lm.rgb * wet * fr * .7;
-  /* puddles mirror flames and glowing things from the picture before */ if (wet > .05) { vec3 R = reflect(-V, normalize(vec3(b.x * .5, 1.4, b.y * .5))); vec3 q = vec3(0.); for (int i = 0; i < 3; i++) { vec3 w = vP + R * ((.5 + float(i) * .75) / max(R.y, .25)); vec4 s = uVP2 * vec4(w, 1.); vec2 u = s.xy / s.w * .5 + .5; q += textureLod(uRef, u, 0.).rgb * smoothstep(0., .06, min(min(u.x, 1. - u.x), min(u.y, 1. - u.y))) * (1. - float(i) * .25); } c += q * q * wet * (.35 + 1.3 * fr) * 1.5; }
-  c *= mix(.32, 1., smoothstep(-.35, .55, d));
-  for (int i = 0; i < 4; i++) { float r = uPit[i].z; if (r <= 0.) continue; vec2 e = p - uPit[i].xy; float a = atan(e.y, e.x), q = length(e) + (textureLod(uCr, vec2(a * .32, .2), 0.).g - .5) * .5 * r; if (q < r + .5) { float k = smoothstep(r + .5, r, q); c *= 1. - k * .55; if (q < r) { vec3 dir = normalize(vP - uEye); /* look down along the wall of the shaft */ float t = 0.; vec2 w = e; float dep = 0.; for (int s = 0; s < 7; s++) { dep += .42; w = e + dir.xz / -dir.y * dep; if (length(w) > r) break; } float wall = step(r, length(w)); float g = exp(-dep * .55); vec3 sideC = textureLod(uBt, vec2(atan(w.y, w.x) * 1.2, dep * .5), 1.5).rgb; c = mix(vec3(.004), sideC * sideC * (key * .4 + lm.rgb * .8 + uPitC[i].rgb * .55) * g, wall) + uPitC[i].rgb * (1. - g) * .5 * smoothstep(r, r * .2, length(e)) * uPit[i].w; } } }
-  c = mix(uFog * .6, c, smoothstep(-.75, -.2, d)); o = done(c, vP);
+  /* small shadows between the stones, long where the light comes low */ vec2 kx = K.xz * .05 / max(K.y, .28); float hs = gN(m0 > .5 ? .5 - (pp + kx) / PZ : (pp + kx) / PZ, 0., dx, dy).b; float gr = 1. - clamp((hs - h) * 2.2 * (1. - K.y * .6), 0., .6) * (1. - wet) * (1. - max(hm.r, hm.g));
+  float nd = max(dot(N, K), 0.) * .82 + .16 * max(K.y, 0.) + .06; vec3 key = uKeyC * keyAtt(dd) * vis * gr; vec3 lit = uAmb * ao * 1.15 + key * nd * ao * 1.08 + lm.rgb * ao * .92;
+  vec3 H = normalize(K + V); float sp = pow(max(dot(N, H), 0.), mix(mix(20., 60., sh), 190., wet)) * mix(.04 + sh * 1.1, 1.6, wet); float fr = pow(1. - max(dot(N, V), 0.), 2.); float metal = smoothstep(.42, .7, sh); vec3 c = alb * lit * 1.02; c /= 1. + max(0., max(c.r, max(c.g, c.b)) - .42) * .75; c += key * sp * mix(vec3(1.), alb * 2.4, metal) + lm.rgb * (wet * fr * .7 + metal * alb * .5);
+  /* puddles mirror flames and glowing things from the picture before */ if (wet > .05) { vec3 R = reflect(-V, normalize(vec3(b.x * .5, 1.4, b.y * .5))); vec3 q = vec3(0.); for (int i = 0; i < 3; i++) { vec3 w = vP + R * ((.5 + float(i) * .75) / max(R.y, .25)); vec4 s4 = uVP2 * vec4(w, 1.); vec2 uu = s4.xy / s4.w * .5 + .5; q += textureLod(uRef, uu, 0.).rgb * smoothstep(0., .06, min(min(uu.x, 1. - uu.x), min(uu.y, 1. - uu.y))) * (1. - float(i) * .25); } c += q * q * wet * (.35 + 1.3 * fr) * 1.5; }
+  if (em > .02) c = mix(c, A.rgb * A.rgb * (1.25 + .35 * sin(uT * 1.7 + p.x * .8 + p.y * .6)), smoothstep(.02, .6, em));
+  c *= mix(.5, 1., smoothstep(-.02, .4, d));
+  for (int i = 0; i < 4; i++) { float r = uPit[i].z; if (r <= 0.) continue; vec2 e = p - uPit[i].xy; float a = atan(e.y, e.x), q = length(e) + (textureLod(uCr, vec2(a * .32, .2), 0.).g - .5) * .5 * r; if (q < r + .5) { float k = smoothstep(r + .5, r, q); c *= 1. - k * .55; if (q < r) { vec3 dir = normalize(vP - uEye); /* look down along the wall of the shaft */ vec2 w = e; float dep = 0.; for (int s = 0; s < 7; s++) { dep += .42; w = e + dir.xz / -dir.y * dep; if (length(w) > r) break; } float wall = step(r, length(w)); float g = exp(-dep * .55); vec3 sideC = textureLod(uGA, vec3(atan(w.y, w.x) * .5, dep * .2, 3.), 1.5).rgb; c = mix(vec3(.004), sideC * sideC * (key * .4 + lm.rgb * .8 + uPitC[i].rgb * .55) * g, wall) + uPitC[i].rgb * (1. - g) * .5 * smoothstep(r, r * .2, length(e)) * uPit[i].w; } } }
+  o = done(c, vP);
 }`;
-/* ───────────── walls ───────────── */
 export const WALL_VS = HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aU; uniform mat4 uVP; uniform vec3 uG; uniform float uWH; uniform float uFr; out vec3 vP; out vec3 vN; out vec3 vU; out float vCut;
 void main(){ vec3 p = aP; /* walls between the camera and the golem step aside */ vec2 e = p.xz - uG.xz; float k = smoothstep(6.2, 2.6, length(e * vec2(.62, .9) - vec2(0., 2.2))) * smoothstep(-.6, 1., e.y); k = max(k, smoothstep(uFr, uFr + .8, p.z)); vCut = k; p.y *= mix(1., .16, k); vP = p; vN = aN; vU = aU; gl_Position = uVP * vec4(p, 1.); }`;
-export const WALL_FS = HEAD + LIT + `
-in vec3 vP; in vec3 vN; in vec3 vU; in float vCut; uniform sampler2D uA, uAn, uCr; uniform float uWH; uniform vec3 uTint; out vec4 o;
+export const WALL_FS = HEAD + LIT + GR + `
+in vec3 vP; in vec3 vN; in vec3 vU; in float vCut; uniform sampler2D uCr; uniform float uWH; uniform vec3 uTint, uDeep; out vec4 o;
 void main(){
-  vec3 N = normalize(vN), V = normalize(uEye - vP); vec2 uv = vU.xy / 3.6; vec3 T = normalize(vec3(N.z, 0., -N.x) + 1e-4), Bt = vec3(0., 1., 0.); float h0 = texture(uAn, uv).b; uv += vec2(dot(V, T), V.y) / max(dot(V, N), .35) * (h0 - .55) * .022; vec3 A = texture(uA, uv).rgb * uTint, nn = texture(uAn, uv).rgb; vec2 b = (nn.xy - .5) * 2.; N = normalize(N + T * b.x * .9 - Bt * b.y * .9); vec3 mac = texture(uCr, vU.xy * .05).rgb; vec3 alb = A * A * (.6 + .8 * mac.g);
-  float h = vP.y / max(uWH * mix(1., .16, vCut), .1), ao = (.35 + .65 * smoothstep(0., .5, vP.y)) * (.5 + .7 * nn.z), top = vU.z;
-  vec2 q = vP.xz + normalize(vN.xz + 1e-4) * .55; vec4 lm = lmap(q + N.xz * .35); vec3 K = uKey.xyz - vP; float d = length(K); K /= d; vec3 sp3 = vP + normalize(vN + 1e-4) * .16; float vis = texture(uLM, lmuv(q)).a * mix(.05, 1., keySh(sp3, .1)) * lant(sp3), nd = max(dot(N, K), 0.) * .94 + .06; vec2 kx = vec2(dot(K, T), K.y) * .02 / max(dot(K, normalize(vN + 1e-4)), .25); float gr = 1. - clamp((texture(uAn, uv + kx).b - nn.z) * 2.2, 0., .75); vec3 key = uKeyC * keyAtt(d * .92) * vis * gr; vec3 lit = uAmb * ao * (1. + .6 * N.y) + key * nd * ao * 1.1 + lm.rgb * ao * (1.1 - .55 * h);
-  vec3 H = normalize(K + V); vec3 c = alb * lit * 1.6 + key * pow(max(dot(N, H), 0.), 26.) * .1; c *= mix(1., .36, smoothstep(.4, 1., h)); /* the rock above, dim under the open dark */ if (top > .01) { vec3 R = textureLod(uA, vP.xz / 3.6, 1.).rgb * uTint, rn = textureLod(uAn, vP.xz / 3.6, 1.).rgb; vec3 cap = R * R * (uAmb * (1.1 + 1.6 * rn.z) + texture(uLM, lmuv(vP.xz)).rgb * .05) + uFog * .3; c = mix(c, cap * mix(1., .3, smoothstep(.4, 1., top)), smoothstep(0., .3, top)); } o = done(c, vP);
+  vec3 N = normalize(vN), V = normalize(uEye - vP); vec2 uw = vec2(vU.x, uWH + 1. - vU.y) / PZ, dx = dFdx(uw), dy = dFdy(uw), s, u = mirr(uw, s); vec3 T = normalize(vec3(N.z, 0., -N.x) + 1e-4), Bt = vec3(0., 1., 0.); vec3 A = gA(u, 3., dx, dy).rgb * uTint, nn = gN(u, 3., dx, dy); vec2 b = (nn.xy - .5) * 2. * s; N = normalize(N + T * b.x * .8 - Bt * b.y * .8); vec3 mac = texture(uCr, vU.xy * .05).rgb; vec3 alb = A * A * (.6 + .7 * mac.g);
+  float h = vP.y / max(uWH * mix(1., .16, vCut), .1), ao = (.3 + .7 * smoothstep(0., .6, vP.y)) * (.6 + .5 * nn.z), top = vU.z;
+  vec2 q = vP.xz + normalize(vN.xz + 1e-4) * .75; vec4 lm = lmap(q + N.xz * .35); vec3 K = uKey.xyz - vP; float d = length(K); K /= d; vec3 sp3 = vP + normalize(vN + 1e-4) * .3; float vis = texture(uLM, lmuv(q)).a * mix(.05, 1., keySh(sp3, .1)) * lant(sp3), nd = max(dot(N, K), 0.) * .94 + .06; vec3 key = uKeyC * keyAtt(d * .92) * vis; vec3 lit = uAmb * ao * (1. + .6 * N.y) + key * nd * ao * 1.1 + lm.rgb * ao * (1.1 - .55 * h);
+  vec3 c = alb * lit * 1.5; c *= mix(1., .36, smoothstep(.4, 1., h)); /* the rock above, dim under the open dark */ if (top > .01) { vec2 s2, u2 = mirr(vP.xz / PZ, s2); vec3 R = textureLod(uGA, vec3(u2, 3.), 1.).rgb * uTint, rn = textureLod(uGN, vec3(u2, 3.), 1.).rgb; vec3 cap = R * R * (uAmb * (.8 + 1.4 * rn.z) + texture(uLM, lmuv(vP.xz)).rgb * .05) + uFog * .3; /* its far edge melts into the deep behind it */ vec2 dw = vP.xz - V.xz / max(V.y, .1) * 12.; vec3 mv = texture(uCr, dw * .035 + vec2(uT * .006, -uT * .004)).rgb, deep = uFog * .35 + uDeep * uDeep * (.16 + .5 * smoothstep(.3, .75, mv.g * .6 + mv.b * .4)) * .55; c = mix(c, mix(cap, deep, smoothstep(.3, .95, top)), smoothstep(0., .3, top)); } o = done(c, vP);
 }`;
 /* ───────────── light picture ───────────── */
 /** First layer: which places the golem's light can reach (walls in the way). */

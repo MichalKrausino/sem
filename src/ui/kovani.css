@@ -1,0 +1,48 @@
+/* ── fittings: painted in Blender (blender/ramy.py). Slate under words, forged frames, hot plates, wax, parchment. ── */
+.pult, .kodex, .menu, .papir { background: #14161f url(r_podklad.webp) 50% 0 / 384px; box-shadow: none; }
+/* scrolling sheets carry the frame themselves, the others wear it on top of everything inside */
+.menu, .papir { border: 7px solid transparent; border-image: url(r_okraj.webp) 48 / 19px / 0 stretch; background-origin: border-box; clip-path: polygon(10px 1px, calc(100% - 10px) 1px, calc(100% - 1px) 10px, calc(100% - 1px) calc(100% - 10px), calc(100% - 10px) calc(100% - 1px), 10px calc(100% - 1px), 1px calc(100% - 10px), 1px 10px); }
+.pult, .kodex, .vyprava { clip-path: polygon(9px 1px, calc(100% - 9px) 1px, calc(100% - 1px) 9px, calc(100% - 1px) calc(100% - 9px), calc(100% - 9px) calc(100% - 1px), 9px calc(100% - 1px), 1px calc(100% - 9px), 1px 9px); }
+.pult::after, .kodex::after, .vyprava::after { content: ''; position: absolute; z-index: 2; inset: 0; border: 18px solid transparent; border-image: url(r_okraj.webp) 48 / 18px stretch; pointer-events: none; }
+.pas, .pas2, .listy, .hlava2, .kat { background: #07080dab; }
+.pas, .pas2 { padding-top: 14px; } .pult .telo2 { padding: 13px 20px 14px; } .akce { padding: 8px 15px 15px; } .kodex .hlava2 { padding: 9px 20px 4px 10px; } .listy { padding: 5px 7px 0; } .vedle > .kat { padding: 8px 0 8px 7px; } .kn2, .zkarty { padding-bottom: 18px; }
+
+/* plates */
+.b { background: url(r_ocel.webp) center / 100% 100%; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); border-image: url(r_vedlejsi.webp) 34 / 12px stretch; transition: transform 90ms, filter .15s; } .b.hl1 { background: url(r_zar.webp) center / 100% 100%; border-image-source: url(r_hlavni.webp); text-shadow: 0 1px 0 #ffc48a80; } .b:active { filter: brightness(1.18); }
+.b.tichy { border-image: none; background: #ffffff17; } .b.nejde { background: url(r_ocel.webp) center / 100% 100%; } .b.zlo { background: #5a211c; } .b.zar { background: url(r_zar.webp) center / 100% 100%; border-image-source: url(r_hlavni.webp); }
+
+/* one thing in its slot */
+.dl { background: url(r_misto0.webp) center / 100% 100%; box-shadow: none; clip-path: none; } .dl.r1 { background: url(r_misto1.webp) center / 100% 100%; } .dl.r2 { background: url(r_misto2.webp) center / 100% 100%; } .dl.r3 { background: url(r_misto3.webp) center / 100% 100%; } .dl.r4 { background: url(r_misto4.webp) center / 100% 100%; }
+.dl.ma { box-shadow: none; background: url(r_misto5.webp) center / 100% 100%; } .dl.stin, .dl.prazd { box-shadow: none; background: url(r_misto6.webp) center / 100% 100%; } .dl.stin.ma { background: url(r_misto5.webp) center / 100% 100%; } .dl img { width: 82%; height: 82%; } .body { bottom: 13%; } .dl .lv { left: 12%; top: 11%; } .dl .nos { right: 12%; top: 11%; } .dl .ab { right: 10%; bottom: 20%; } .dl .sty { left: 11%; bottom: 20%; } .dl .nove { right: 12%; top: 12%; } .kor2 .dl .ab { right: 8%; bottom: 8%; }
+
+/* missions */
+.vyprava { position: relative; background: linear-gradient(#252b3d8c, #12151f8c), #14161f url(r_podklad.webp) 50% 0 / 384px; box-shadow: none; padding: 14px 12px 12px 15px; } .vyprava.lov { background: linear-gradient(#5a262e8c, #2412188c), #14161f url(r_podklad.webp) 50% 0 / 384px; } .vyprava.den { background: linear-gradient(#5a4a208c, #2418108c), #14161f url(r_podklad.webp) 50% 0 / 384px; } .vyprava.prop { background: linear-gradient(#2a5a2c8c, #1018128c), #14161f url(r_podklad.webp) 50% 0 / 384px; }
+
+/* rail */
+.zebrik { background: linear-gradient(90deg, #06070bd9, #06070b66), #14161f url(r_podklad.webp) 0 0 / 384px; box-shadow: none; } .zebrik::after { content: ''; position: absolute; top: -20px; bottom: -20px; right: -7px; width: 14px; background: linear-gradient(90deg, #0b0c12, #8d99b2 18%, #48526a 30%, #2b3246 62%, #11141d 72%, #e0b063 78%, #8d6328 90%, #1a1208); clip-path: inset(0 0 0 7px); pointer-events: none; }
+
+/* words */
+.karta { background: url(r_svitek.webp) 50% 100% / 100% calc(100% - 15px) no-repeat; clip-path: none; filter: drop-shadow(0 6px 10px #000a); } .karta.spoj { background: url(r_svitek_zl.webp) 50% 100% / 100% calc(100% - 15px) no-repeat; }
+.pecet { width: 54px; height: 54px; margin-left: -27px; top: -6px; border-radius: 0; box-shadow: none; background: url(r_pecet0.webp) center / 100% 100%; color: #0000008c; } .r1 > .pecet { background-image: url(r_pecet1.webp); } .r2 > .pecet { background-image: url(r_pecet2.webp); } .r3 > .pecet, .karta.spoj .pecet { background: url(r_pecet3.webp) center / 100% 100%; } .r4 > .pecet { background-image: url(r_pecet4.webp); }
+
+/* four cards fit between the cut-outs too */ .karty:has(> :nth-child(4)) { gap: 10px; } .karty:has(> :nth-child(4)) .karta { width: min(208px, calc((100vw - var(--sl) - var(--sr) - 30px) / 4)); padding-left: 13px; padding-right: 13px; } .karty:has(> :nth-child(4)) .slovo { font-size: 30px; } .karty:has(> :nth-child(4)) .slovo.dl2 { font-size: 24px; }
+.papir.vyklad .vl, .papir.vyklad .vp { padding: 9px 0 8px; } .papir.vyklad .vp { gap: 4px; } .papir.vyklad .pady { gap: 3px 16px; }
+
+/* buttons in the fight */
+.tl { background: url(r_kolo.webp) center / 108% 108%; } .roz.je { background: url(r_kolo_zar.webp) center / 108% 108%; } .roz.ryt { background: radial-gradient(circle at 50% 40%, #fff, #ffd7a1 60%, #ff9c55 66%, #0000 67%), url(r_kolo_zar.webp) center / 108% 108%; } .sch.je { background: url(r_kolo_ma.webp) center / 108% 108%; } .kul, .uroven { background: url(r_kolo.webp) center / 108% 108%; }
+
+/* planets */
+.mince > i { background: url(r_minc0.webp) center / 100% 100%; box-shadow: none; text-shadow: 0 1px 0 #ffffff59; color: #1a100a; }
+.mince.p1 > i { background-image: url(r_minc1.webp); } .mince.p2 > i { background-image: url(r_minc2.webp); } .mince.p3 > i { background-image: url(r_minc3.webp); } .mince.p4 > i { background-image: url(r_minc4.webp); } .mince.p5 > i { background-image: url(r_minc5.webp); } .mince.p6 > i { background-image: url(r_minc6.webp); } .mince.p7 > i { background-image: url(r_minc7.webp); }
+.krok { background: url(r_kolo.webp) center / 108% 108%; } .krok.ceka2 { background: url(r_kolo.webp) center / 108% 108%; box-shadow: none; opacity: .7; }
+.stan { background: url(r_misto0.webp) center / 100% 100%; clip-path: none; } .stan.ma { background: url(r_misto5.webp) center / 100% 100%; color: var(--papir); } .stan.ma b { color: var(--text); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.cesta { background: url(r_ocel.webp) center / 100% 100%; box-shadow: none; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); border-image: url(r_vedlejsi.webp) 34 / 12px stretch; padding: 5px 12px 3px 13px; }
+
+.druhy { background: url(r_ocel.webp) center / 100% 100%; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); border-image: url(r_vedlejsi.webp) 34 / 12px stretch; padding: 5px; } .druhy .ma { clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); } .druhy button { min-height: 48px; }
+
+/* the name */
+.titul h1, .load h1 { width: calc(clamp(92px, 34vh, 150px) * 2.42); height: calc(clamp(92px, 34vh, 150px) * 1.573); font-size: 0; background: url(r_logo.webp) center / contain no-repeat; margin-left: -8px; }
+
+/* loading: the same picture, the same place for the name; the page then only comes alive */
+.load.titul { background: linear-gradient(90deg, #080a10e6, #080a1099 42%, #080a1000 72%), #0c0e15 url(uvod.webp) center / cover; z-index: 9; transition: opacity .6s; place-content: center start; justify-items: start; gap: 6px; } .load.titul > p:empty { width: 350px; height: calc(3 * 1.3 * var(--t3)); } .load .rd { min-height: 58px; } .load .bar { position: relative; width: 262px; height: 14px; background: #07080dcc; border: 4px solid transparent; border-image: url(r_vedlejsi.webp) 34 / 9px / 3px stretch; box-sizing: content-box; } .load .bar i { background: linear-gradient(#ffb168, #ef7426); }
+.load.titul:has(h2) { place-content: center; justify-items: center; background: var(--noc); }

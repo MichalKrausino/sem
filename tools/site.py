@@ -13,7 +13,7 @@ head='''<meta name="sw" content="1">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta property="og:title" content="Šém">
 <meta property="og:description" content="Jsi golem složený z toho, co vytěžíš. Rozpadni se na kusy a slož se jinde.">
-<meta property="og:image" content="ikony/ikona-512.png">'''+f'\n<link rel="preload" href="s/{M["svet.bin"]}" as="fetch" crossorigin>'
+<meta property="og:image" content="ikony/ikona-512.png">'''+f'\n<link rel="preload" href="s/{M["svet.bin"]}" as="fetch" crossorigin>\n<link rel="preload" href="s/{M["uvod.webp"]}" as="image">\n<link rel="preload" href="s/{M["r_logo.webp"]}" as="image">'
 page=page.replace('%BASE%','s/').replace('%HEAD%',head).replace('%MAPA%','<script id="soubory" type="application/json">'+json.dumps(M,separators=(',',':'))+'</script>').replace('%hra.css%',M['hra.css']).replace('%hra.js%',M['hra.js']).replace('<html ',f'<html data-v="{v}" ')
 open(out+'/index.html','w').write(page)
 json.dump({'id':'./','name':'Šém','short_name':'Šém','description':'Jsi golem složený z toho, co vytěžíš.','lang':'cs','dir':'ltr','start_url':'./','scope':'./','display':'fullscreen','display_override':['fullscreen','standalone'],'orientation':'landscape','background_color':'#0c0e15','theme_color':'#0c0e15','categories':['games'],'icons':[{'src':'ikony/ikona-192.png','sizes':'192x192','type':'image/png'},{'src':'ikony/ikona-512.png','sizes':'512x512','type':'image/png'},{'src':'ikony/ikona-maska.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(out+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)

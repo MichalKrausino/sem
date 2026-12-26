@@ -16,12 +16,21 @@
 
 ## Technika
 TS (strict) -> esbuild -> web/. Simulace src/sim bez DOM, krok 1/60 s, vlastní RNG, hraje ji i robot v Node. WebGL2 vlastní engine. UI = DOM nad plátnem. Česky.
-Svět: 1 j. = 1 m, sim x,y = zem, render X,Z (y sim -> Z, k divákovi), Y nahoru. Všechno je z tuhých dílů (golem, nepřátelé, kulisy) -> instancování.
+Svět: 1 j. = 1 m, sim x,y = zem, render X,Z (y sim -> Z, k divákovi), Y nahoru. Všechno je z tuhých dílů (golem, nepřátelé, kulisy, stěny) -> instancování, jeden atlas pro celý svět. Plášť golema je jediná měkká věc.
 
 ## Druhé zadání (26. 12. 2026)
 - Maximálně rozšířit obsah, dynamiku, věci a sety. Nepřeplácané, ale s obrovským množstvím možností, kam směřovat: styly hraní, sety, benefity, vedlejší, pasivní a aktivní schopnosti.
 - Komplexně zdokonalit grafiku: velmi atmosférická, práce se světlem a stíny na objemové úrovni.
 - Postup zůstává (staré uložení se převede v `src/app/save.ts`).
+
+## Třetí zadání (26. 12. 2026)
+- Hra běží plynule, ale graficky se mu nelíbila: přepracovat celý vizuál, mapy i všechno ostatní. Když kvalitě pomůže Blender, použít ho.
+- Vadilo: golem je hromada kostek, mapy jsou prázdné a stejné, nepřátelé a předměty nemají detail. Nevadila mlha a barevné světlo.
+- Styl jako World of Warcraft (ručně malované povrchy, výrazné tvary). Golem je kamenný rytíř: těsná zbroj z kamene a kovu, přilba, plášť, runy. Kamera zůstává.
+
+## Jak vznikají tvary
+`blender/*.py` popisuje sochy jazykem z `soch.py`. `sochar.cpp` z nich udělá hustou síť se stopami dláta a lehkou síť do hry. `maluj.osl` je v Blenderu nabarví (světlé hrany, tmavé spáry, přechody, škrábance) a `peceni.py` barvu upeče na lehkou síť. `svet.py` všechno složí do stran 2048 x 2048 a do `assets/svet.bin`. `podlahy.py` dělá povrchy podlah a skal, `obrazky.py` obrázky do rozhraní.
+Změna malby: přepsat `blender/verze.txt`, tím se upeče všechno znovu (na dvou jádrech asi půl hodiny). Stálých stran je málo schválně, každá zabere v telefonu 22 MB; strana kraje se vyměňuje.
 
 ## Výbava a možnosti
 Osm míst: hlava (kolik kusů unese), trup (odolnost), pěsti (zbraň), nohy (rychlost, zbroj), srdce (rozpad a schopnost), šém (všechno poškození a schopnost), pojivo (co dělají kusy ve vzduchu), společník.

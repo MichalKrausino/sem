@@ -26,7 +26,7 @@ export function forge(B: Base): HTMLElement[] {
   const strip = h('div', 'pas2', ...rows.map(x => { const S = SETS[x], open = S.myth ? mythOpen(s, x) : true, z = h('span', 'znk' + (open ? '' : ' zamc'), sign(x)); z.title = S.n; z.style.setProperty('--k', '#' + S.c.toString(16).padStart(6, '0')); return h('div', 'rada2', z, ...SL.map(q => { const k = `${q}_${x}`; return tile(P, k, Math.max(0, s.found[k] ?? 0), { on: k === B.make, ghost: s.found[k] === undefined, label: BASES[k].n, f: () => { B.make = k; B.draw(); } }); })); }));
   return [left, ...bench(B, strip)];
 }
-const star = (on: boolean, f: () => void): HTMLElement => { const e = h('button', 'mince' + (on ? ' ma' : ''), h('i', 'obrz', ico('s_hvezda'))); e.type = 'button'; e.style.setProperty('--k', '#86e052'); e.setAttribute('aria-label', 'Hranická propast'); e.setAttribute('aria-pressed', String(on)); tap(e, f); return e; };
+const star = (on: boolean, f: () => void): HTMLElement => { const e = h('button', 'mince p7' + (on ? ' ma' : ''), h('i', 'obrz', ico('s_hvezda'))); e.type = 'button'; e.style.setProperty('--k', '#86e052'); e.setAttribute('aria-label', 'Hranická propast'); e.setAttribute('aria-pressed', String(on)); tap(e, f); return e; };
 /** The chosen piece: what it does, how rare it may come out, what it costs. */
 function bench(B: Base, strip: HTMLElement): HTMLElement[] {
   const { s, P, R } = B.c, k = B.make, b = BASES[k], open = makes(s, k), have = s.items.filter(i => i.k === k).sort((x, y) => y.r - x.r || y.lv - x.lv)[0], c = craftCost(k, lvl(s, 'pec')), pe = 12 - s.pity.e, pl = 50 - s.pity.l;

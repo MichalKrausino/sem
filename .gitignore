@@ -9,3 +9,6 @@ art/tex
 art/look
 *.log
 __pycache__/
+blender/mezi/
+blender/*.so
+blender/*.oso
