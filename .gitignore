@@ -1,0 +1,11 @@
+node_modules/
+dist/
+site/
+shots/
+art/cache/
+art/*.o
+art/bake
+art/tex
+art/look
+*.log
+__pycache__/

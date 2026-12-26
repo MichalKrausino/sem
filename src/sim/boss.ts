@@ -1,0 +1,28 @@
+// Lords of the deep. Each has a short list of moves; a move always shows where it will hit.
+import { TAU, clamp, dist, segDist, turn, wrap } from '../core/math.js';
+import type { Foe } from './foes.js';
+import { radius } from './golem.js';
+import { DT, type World } from './world.js';
+
+export interface Ring { x: number; y: number; r: number; v: number; max: number; dmg: number; hit: boolean }
+export const bossRings = (w: World): Ring[] => ((w as unknown as { rings?: Ring[] }).rings ??= []);
+export function bossStep(w: World, f: Foe): void { if (f.k === 'smrtka') smrtka(w, f); rings(w); }
+function rings(w: World): void { const R = bossRings(w), g = w.g; for (let i = R.length - 1; i >= 0; i--) { const q = R[i]; q.r += q.v * DT; if (!q.hit && g.inv <= 0 && Math.abs(dist(g.x, g.y, q.x, q.y) - q.r) < 0.42) { q.hit = true; w.hurt(q.dmg, q.x, q.y); } if (q.r > q.max) R.splice(i, 1); } }
+const warn = (w: World, k: 'kruh' | 'cara' | 'kuzel', x: number, y: number, a: number, r: number, wd: number, t0: number, id: number): void => { w.tele.push({ k, x, y, a, r, w: wd, t: 0, t0, id }); };
+
+/** f.n = move under way, f.m = counter of moves, f.lost = time in the move. */
+function smrtka(w: World, f: Foe): void {
+  const g = w.g, R = w.R, dx = g.x - f.x, dy = g.y - f.y, d = Math.sqrt(dx * dx + dy * dy) || 1, face = Math.atan2(dy, dx), mad = f.hp < f.mhp * 0.5, D = f.d.dmg * w.dmgK, t = (f.lost += DT);
+  if (mad && !f.hop) { f.hop = 1; f.n = 0; f.lost = 0; f.cd = 0.6; w.say('zurivost', f.x, f.y); }
+  if (f.n === 0) { /* glides closer, then decides */ f.a = turn(f.a, face, DT * 4); f.cd -= DT; if (d > 2.6) { const v = f.d.sp * (mad ? 1.35 : 1); f.x += (dx / d) * v * DT; f.y += (dy / d) * v * DT; f.walk += v * DT; } if (f.cd <= 0 && w.phase === 'boj') { f.m++; f.lost = 0; const near = d < 4.4, pick = f.m % 4 === 0 ? 3 : f.m % 5 === 3 ? 4 : near && R.chance(0.6) ? 1 : R.chance(0.5) ? 2 : mad && R.chance(0.5) ? 5 : 1; f.n = pick === 1 && d > 5.2 ? 6 : pick; f.dx = dx / d; f.dy = dy / d; f.tx = g.x; f.ty = g.y; f.st = 2; f.t = 0; start(w, f, face); } return; }
+  const end = (cd: number): void => { f.n = 0; f.lost = 0; f.cd = cd * (mad ? 0.62 : 1); f.st = 1; f.t = 0; };
+  if (f.n === 1) { if (t > 0.78 && f.st === 2) { f.st = 3; f.t = 0; w.say('kosa', f.x, f.y, 4.3, 0, '', f.a); if (d < 4.3 + radius(g) && Math.abs(wrap(face - f.a)) < 1.25 && g.inv <= 0) w.hurt(D * 1.15, f.x, f.y); } if (t > 1.35) end(0.75); }
+  else if (f.n === 2) { /* the bell: a ring runs over the ground, only a golem in pieces passes it */ const n = mad ? 3 : 2; for (let i = 0; i < n; i++) { const at = 0.8 + i * 0.95; if (t >= at && t - DT < at) { bossRings(w).push({ x: f.x, y: f.y, r: 0.8, v: 6.4, max: 17, dmg: D * 0.8, hit: false }); f.st = 3; f.t = 0; w.say('umiracek', f.x, f.y); } } if (t > 0.8 + n * 0.95) end(1); }
+  else if (f.n === 3) { if (t > 0.7 && t - DT <= 0.7) { const n = 4 + Math.min(4, w.mis.hour); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = f.x + Math.cos(a) * 3.4, y = f.y + Math.sin(a) * 3.4; if (w.cave.at(x, y) > 0.5 && w.foes.length < 40) { const k = i % 4 === 3 ? (mad ? 'kolecko' : 'permonik') : 'krysa'; w.spawn(k, x, y, 0); w.say('vylez', x, y, 0.5, 0, k); } } w.say('hodiny', f.x, f.y); } if (t > 1.4) end(1.6); }
+  else if (f.n === 4) { /* the apostles walk across the square */ if (t > 1.05 && t - DT <= 1.05) { const px = -f.dy, py = f.dx, n = mad ? 5 : 4; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 3.1, x = f.tx + px * o - f.dx * 12, y = f.ty + py * o - f.dy * 12; w.shots.push({ id: w.id(), k: 'apostol', x, y, z: 0, px: x, py: y, pz: 0, vx: f.dx * 13, vy: f.dy * 13, vz: 0, r: 0.62, dmg: D, t: 0, mine: false, hit: [], a: Math.atan2(f.dy, f.dx) }); } w.say('apostolove', f.x, f.y); } if (t > 1.8) end(0.9); }
+  else if (f.n === 5) { /* the hand of the clock sweeps the whole square */ const T = 3.1; if (t > 0.9) { if (f.st === 2) { f.st = 3; f.t = 0; f.guard = 0; } const a = f.side * ((t - 0.9) / T) * TAU + Math.atan2(f.dy, f.dx) + 1.1 * f.side, L = 9.5; f.a = wrap(a); if (g.inv <= 0 && segDist(g.x, g.y, f.x, f.y, f.x + Math.cos(a) * L, f.y + Math.sin(a) * L) < 0.36 + radius(g) * 0.6) w.hurt(D * 0.8, f.x, f.y); } if (t > 0.9 + T) { f.side = -f.side; end(1.1); } }
+  else if (f.n === 6) { /* disappears and stands behind you */ if (t > 0.45 && t - DT <= 0.45) { const a = R.range(0, TAU); let x = g.x + Math.cos(a) * 2.7, y = g.y + Math.sin(a) * 2.7; if (w.cave.at(x, y) < 1) { x = g.x - Math.cos(a) * 2.7; y = g.y - Math.sin(a) * 2.7; } if (w.cave.at(x, y) > 0.9) { f.x = f.px = x; f.y = f.py = y; } f.a = f.pa = Math.atan2(g.y - f.y, g.x - f.x); f.dx = Math.cos(f.a); f.dy = Math.sin(f.a); w.say('zjeveni', f.x, f.y); warn(w, 'kuzel', f.x, f.y, f.a, 4.3, 1.25, 0.72, f.id); f.t = 0; } if (t > 1.17 && f.st === 2) { f.st = 3; f.t = 0; w.say('kosa', f.x, f.y, 4.3, 0, '', f.a); if (dist(g.x, g.y, f.x, f.y) < 4.3 + radius(g) && Math.abs(wrap(Math.atan2(g.y - f.y, g.x - f.x) - f.a)) < 1.25 && g.inv <= 0) w.hurt(D * 1.15, f.x, f.y); } if (t > 1.8) end(0.8); }
+}
+function start(w: World, f: Foe, face: number): void {
+  if (f.n === 1) { f.a = f.pa = face; warn(w, 'kuzel', f.x, f.y, face, 4.3, 1.25, 0.78, f.id); } else if (f.n === 2) w.say('zvonizdvih', f.x, f.y); else if (f.n === 4) { const px = -f.dy, py = f.dx, n = f.hop ? 5 : 4; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 3.1; warn(w, 'cara', f.tx + px * o - f.dx * 12, f.ty + py * o - f.dy * 12, Math.atan2(f.dy, f.dx), 24, 0.7, 1.05, f.id); } } else if (f.n === 5) warn(w, 'cara', f.x, f.y, Math.atan2(f.dy, f.dx) + 1.1 * f.side, 9.5, 0.4, 0.9, f.id); else if (f.n === 6) w.say('zmizeni', f.x, f.y); void clamp;
+}
