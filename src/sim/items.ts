@@ -63,7 +63,7 @@ export const fairPower = (hour: number, floors: number): number => Math.round((3
 
 /* ───────────── chances ───────────── */
 /** Odds of the five rarities; `luck` 1 = plain. */
-export function odds(luck: number): number[] { const e = 1.6 * (luck - 1), w = [100, 26 * (1 + e * 0.55), 5.2 * (1 + e), 0.75 * (1 + e * 1.7), 0.05 * (1 + e * 2.6)], s = w.reduce((a, b) => a + b, 0); w[0] = Math.max(18, 100 - e * 13); const t = s - 100 + w[0]; return w.map(x => x / t); }
+export function odds(luck: number): number[] { const e = 1.6 * (luck - 1), w = [100, 26 * (1 + e * 0.55), 5.2 * (1 + e), 0.55 * (1 + e * 1.7), 0.03 * (1 + e * 2.6)], s = w.reduce((a, b) => a + b, 0); w[0] = Math.max(18, 100 - e * 13); const t = s - 100 + w[0]; return w.map(x => x / t); }
 export const rollRar = (R: Rng, luck: number, min: Rar = 0): Rar => Math.max(min, R.weigh(odds(luck))) as Rar;
 /** How well a mission pays in rarity. */
 export const missionLuck = (m: Mission): number => 1 + 0.06 * (m.hour - 1) + (m.floors <= 3 ? 0 : m.floors <= 5 ? 0.25 : 0.7) + (m.kind === 'lov' ? 0.5 : 0) + m.mods.reduce((a, k) => a + (MODS[k]?.loot ?? 0), 0);

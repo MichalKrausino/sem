@@ -12,7 +12,7 @@ const warn = (w: World, k: 'kruh' | 'cara' | 'kuzel', x: number, y: number, a: n
 
 /** f.n = move under way, f.m = counter of moves, f.lost = time in the move. */
 function smrtka(w: World, f: Foe): void {
-  const g = w.g, R = w.R, dx = g.x - f.x, dy = g.y - f.y, d = Math.sqrt(dx * dx + dy * dy) || 1, face = Math.atan2(dy, dx), mad = f.hp < f.mhp * 0.5, D = f.d.dmg * w.dmgK, t = (f.lost += DT);
+  const g = w.g, R = w.R, dx = g.x - f.x, dy = g.y - f.y, d = Math.sqrt(dx * dx + dy * dy) || 1, face = Math.atan2(dy, dx), mad = f.hp < f.mhp * 0.5, D = f.d.dmg * 0.78 * w.dmgK, t = (f.lost += DT);
   if (mad && !f.hop) { f.hop = 1; f.n = 0; f.lost = 0; f.cd = 0.6; w.say('zurivost', f.x, f.y); }
   if (f.n === 0) { /* glides closer, then decides */ f.a = turn(f.a, face, DT * 4); f.cd -= DT; if (d > 2.6) { const v = f.d.sp * (mad ? 1.35 : 1); f.x += (dx / d) * v * DT; f.y += (dy / d) * v * DT; f.walk += v * DT; } if (f.cd <= 0 && w.phase === 'boj') { f.m++; f.lost = 0; const near = d < 4.4, pick = f.m % 4 === 0 ? 3 : f.m % 5 === 3 ? 4 : near && R.chance(0.6) ? 1 : R.chance(0.5) ? 2 : mad && R.chance(0.5) ? 5 : 1; f.n = pick === 1 && d > 5.2 ? 6 : pick; f.dx = dx / d; f.dy = dy / d; f.tx = g.x; f.ty = g.y; f.st = 2; f.t = 0; start(w, f, face); } return; }
   const end = (cd: number): void => { f.n = 0; f.lost = 0; f.cd = cd * (mad ? 0.62 : 1); f.st = 1; f.t = 0; };
