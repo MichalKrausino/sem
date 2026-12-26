@@ -1,11 +1,11 @@
 // Bakes every part into one block: assets/svet.bin = [u32 length][json][vertices 20 B][indices u16 per part].
 #include "praha.h"
 #include "dilna.h"
-#if __has_include("kraje.h")
-#include "kraje.h"
-#endif
 #if __has_include("vybava.h")
 #include "vybava.h"
+#endif
+#if __has_include("kraje.h")
+#include "kraje.h"
 #endif
 #include <sys/stat.h>
 static uint64_t fnv(const void* p, size_t n, uint64_t h) { const uint8_t* b = (const uint8_t*)p; for (size_t i = 0; i < n; i++) h = (h ^ b[i]) * 1099511628211ull; return h; }
