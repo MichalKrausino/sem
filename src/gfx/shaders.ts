@@ -71,7 +71,7 @@ void main(){
   if (gem) { float f = pow(1. - max(dot(N, V), 0.), 2.); vec3 q = base * (lit * .7 + vG.rgb * (.35 + .5 * dv) * (.4 + .6 * self)) + vG.rgb * vG.rgb * f * .9 + spec * 1.4; c = q + base * pow(dv, 3.) * 1.6; }
   /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 an = abs(N); vec2 uv = an.y > an.x && an.y > an.z ? vO.xz : an.x > an.z ? vO.zy : vO.xy; vec3 k = texture(uCr, uv * .5 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * mix(1.05, 1.75, smoothstep(.55, 1., cr)) * (1. + .22 * sin(uT * 3. + k.b * 12.)); }
   if (em > .02) { vec3 e = tx.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (1.6 + .3 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
-  c = mix(c, c * 1.6 + vec3(.62, .4, .24), vX.r); o = done(c, vP);
+  /* a blow: creatures light up, on the knight only the edges burn, his armour stays readable */ c = mix(c, self > .5 ? mix(c * 1.12, vec3(1.25, .3, .07), min(.92, pow(1. - max(dot(N, V), 0.), 1.5) * 1.5)) : c * 1.6 + vec3(.62, .4, .24), vX.r); o = done(c, vP);
 }`;
 /** Everything around the golem seen from his light, rolled out on a cylinder. */
 export const CYL_VS = HEAD + INST + `
