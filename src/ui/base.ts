@@ -1,0 +1,43 @@
+// The shell of the workshop: rail with five places, purse, and one screen at a time over the living scene.
+import type { Rng } from '../core/math.js';
+import type { Mission } from '../sim/defs.js';
+import type { Item, SlotId } from '../sim/items.js';
+import { news, type Save } from '../meta/meta.js';
+import type { Portraits } from '../gfx/portrait.js';
+import type { Home, Tab } from '../app/home.js';
+import { sound } from '../audio/audio.js';
+import { btn, h, ico, tap } from './dom.js';
+import { missions } from './mise.js';
+import { forge } from './vyroba.js';
+import { gear } from './vybava.js';
+import { works } from './dilna.js';
+import { book } from './kniha.js';
+import { reveal } from './odhaleni.js';
+
+export interface Ctx { s: Save; P: Portraits; R: Rng; home: Home; play: (m: Mission, day?: string) => void; save: () => void; settings: () => void }
+const TABS: [Tab, string, string][] = [['mise', 'Výpravy', 'mise'], ['vyroba', 'Výroba', 'vyroba'], ['vybava', 'Výbava', 'vybava'], ['dilna', 'Dílna', 'zakladna'], ['kniha', 'Kniha', 'kniha']];
+export class Base {
+  readonly el = h('div', 'zaklad'); private rail = h('nav', 'zebrik'); readonly main = h('main', 'plocha'); private tabs = new Map<Tab, HTMLElement>(); private over: HTMLElement | null = null; private note = h('div', 'vzkaz'); private nt = 0; tab: Tab = 'mise';
+  /* what is chosen on each screen */ slot: SlotId = 'hlava'; sel = 0; make = ''; set = 0; page = 'ukoly'; private last: Element | null = null;
+  constructor(readonly c: Ctx) {
+    this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('kul nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, S, this.note);
+  }
+  show(t: Tab = this.tab): void { this.sheet(null); this.tab = t; this.c.home.go(t); this.draw(); }
+  /** Draws the open screen again after every change. */
+  draw(): void {
+    const { s } = this.c, N = news(s, Date.now()); for (const [t, b] of this.tabs) { b.classList.toggle('ma', t === this.tab); b.setAttribute('aria-current', t === this.tab ? 'page' : 'false'); b.classList.toggle('neco', t === 'vybava' ? N.vybava > 0 : t === 'dilna' ? N.zakladna > 0 : t === 'kniha' ? N.kniha > 0 : false); }
+    const keep = [...this.main.querySelectorAll<HTMLElement>('.rol')].map(e => [e.dataset.k, e.scrollLeft, e.scrollTop] as const); this.main.textContent = ''; this.main.dataset.t = this.tab; this.main.append(...(this.tab === 'mise' ? missions(this) : this.tab === 'vyroba' ? forge(this) : this.tab === 'vybava' ? gear(this) : this.tab === 'dilna' ? works(this) : book(this))); for (const [k, x, y] of keep) { const e = k ? this.main.querySelector<HTMLElement>(`.rol[data-k="${k}"]`) : null; if (e) { e.scrollLeft = x; e.scrollTop = y; } }
+    /* the camera looks into the part that no panel covers */ const p = this.main.querySelector('.pult'); if (p) { const r = p.getBoundingClientRect(), l = this.rail.getBoundingClientRect().right; this.c.home.mid = (l + r.left) / 2 / innerWidth - 0.5; }
+  }
+  /** After a purchase: save, show, sound. */
+  done(k: 'ano' | 'vyroba' | 'ne' = 'ano'): void { sound.ui(k); this.c.save(); this.c.home.open(this.c.s); this.draw(); }
+  /** Something above the screen; null closes it. */
+  sheet(e: HTMLElement | null): void { const was = this.over; was?.remove(); this.over = e; if (e) { if (!was) this.last = document.activeElement; this.el.append(e); (e.querySelector('[data-f]') as HTMLElement | null)?.focus({ preventScroll: true }); } else if (was) (this.last as HTMLElement | null)?.focus?.({ preventScroll: true }); }
+  get busy(): boolean { return !!this.over; }
+  say(t: string, bad = false): void { this.note.textContent = t; this.note.className = 'vzkaz je' + (bad ? ' zle' : ''); clearTimeout(this.nt); this.nt = window.setTimeout(() => { this.note.className = 'vzkaz' + (bad ? ' zle' : ''); }, 2600); if (bad) sound.ui('ne'); }
+  reveal(L: Item[], o: { title?: string; again?: () => void; done?: () => void } = {}): void { reveal(this, L, o); }
+}
+/** Panel on the right: a row to choose from, the thing itself, and what can be done with it. */
+export function desk(strip: HTMLElement | null, body: (Node | null)[], acts: (Node | null)[], k = ''): HTMLElement { const b = h('div', 'telo2 rol', ...body); b.dataset.k = 'telo' + k; return h('section', 'pult', strip, b, acts.some(Boolean) ? h('div', 'akce', ...acts) : null); }
+/** A sheet over the screen with a way back. */
+export function sheet(B: Base, cls: string, ...k: (Node | null)[]): HTMLElement { const e = h('div', 'over list', h('div', 'papir ' + cls, ...k)); e.setAttribute('role', 'dialog'); e.addEventListener('click', ev => { if (ev.target === e) B.sheet(null); }); return e; }
