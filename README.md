@@ -42,6 +42,9 @@ Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydán
 | `node test/sady.mjs` | sady proti sobě |
 | `node test/ekonomika.mjs 40 1` | jak rychle roste výbava během čtyřiceti hodin hraní |
 | `node test/jeskyne.mjs` | jestli se dá v každé síni všude dojít |
+| `node test/nahoda.mjs 200 1` | náhodná výbava, znaky, slova a výpravy: nic nesmí spadnout ani uváznout |
+| `node test/ui.mjs test/cela.mjs` | totéž i s obrazem, zvukem a ukazateli |
+| `node test/ui.mjs test/opice.mjs` | náhodné klepání po dílně |
 | `node test/hudba.mjs vse "0,1,2,3" 8` | písně jako WAV |
 | `node test/aktualizace.mjs` | chod bez internetu a velikost aktualizace |
 | `STEPS=kroky.mjs node test/wk.mjs` | totéž v jádru Safari |
