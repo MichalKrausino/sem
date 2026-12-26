@@ -1,6 +1,6 @@
 // Things the golem wears: names, seven sets, properties, strength, and what they add up to.
 import { Rng, clamp, lerp } from '../core/math.js';
-import { MI, RAR, REGIONS, type Mission, type Rar } from './defs.js';
+import { MI, MODS, RAR, REGIONS, type Mission, type Rar } from './defs.js';
 import type { Load, Stats } from './world.js';
 
 export type SlotId = 'hlava' | 'trup' | 'pesti' | 'nohy' | 'srdce' | 'sem';
@@ -59,12 +59,14 @@ export function loadout(on: (Item | null)[], perm: Partial<Record<keyof Stats, n
 }
 export const totalPower = (on: (Item | null)[]): number => on.reduce((a, i) => a + (i ? power(i) : 0), 0);
 /** Strength that makes a mission at this hour fair. */
-export const fairPower = (hour: number, floors: number): number => Math.round((50 + 62 * (hour - 1) + 2.4 * (hour - 1) ** 2) * (0.9 + 0.035 * floors));
+export const fairPower = (hour: number, floors: number): number => Math.round((30 + 40 * (hour - 1) + 2.9 * (hour - 1) ** 2) * (0.85 + 0.03 * floors));
 
 /* ───────────── chances ───────────── */
 /** Odds of the five rarities; `luck` 1 = plain. */
 export function odds(luck: number): number[] { const e = 1.6 * (luck - 1), w = [100, 26 * (1 + e * 0.55), 5.2 * (1 + e), 0.75 * (1 + e * 1.7), 0.05 * (1 + e * 2.6)], s = w.reduce((a, b) => a + b, 0); w[0] = Math.max(18, 100 - e * 13); const t = s - 100 + w[0]; return w.map(x => x / t); }
 export const rollRar = (R: Rng, luck: number, min: Rar = 0): Rar => Math.max(min, R.weigh(odds(luck))) as Rar;
+/** How well a mission pays in rarity. */
+export const missionLuck = (m: Mission): number => 1 + 0.06 * (m.hour - 1) + (m.floors <= 3 ? 0 : m.floors <= 5 ? 0.25 : 0.7) + (m.kind === 'lov' ? 0.5 : 0) + m.mods.reduce((a, k) => a + (MODS[k]?.loot ?? 0), 0);
 export interface Chance { k: string; p: number }
 const hsh = (n: number): number => { const R = new Rng(n); return R.next(); };
 /** Items this very mission can give, with the chance of each. Known before setting out. */

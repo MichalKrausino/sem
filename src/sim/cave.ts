@@ -57,12 +57,14 @@ export class Cave {
   /** Fills in the way to one place for everybody at once. */
   flow(tx: number, ty: number): void {
     const { FW, FH, cost, far } = this; if (!cost[0]) for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) { const d = Math.min(this.at(this.ox + i + 0.5, this.oy + j + 0.5), 3); cost[j * FW + i] = d < 0.25 ? 1e9 : 1 + Math.max(0, 1.1 - d) * 3; }
-    far.fill(1e9); const ti = clamp(Math.floor(tx - this.ox), 0, FW - 1), tj = clamp(Math.floor(ty - this.oy), 0, FH - 1); let cur = [tj * FW + ti]; far[cur[0]] = 0; const N8 = [1, 1, -1, 1, FW, 1, -FW, 1, FW + 1, 1.42, FW - 1, 1.42, -FW + 1, 1.42, -FW - 1, 1.42];
+    far.fill(1e9); const ti = clamp(Math.floor(tx - this.ox), 0, FW - 1), tj = clamp(Math.floor(ty - this.oy), 0, FH - 1); let cur = [this.open(tj * FW + ti)]; far[cur[0]] = 0; const N8 = [1, 1, -1, 1, FW, 1, -FW, 1, FW + 1, 1.42, FW - 1, 1.42, -FW + 1, 1.42, -FW - 1, 1.42];
     for (let guard = 0; cur.length && guard < 200; guard++) { const nx: number[] = []; for (const e of cur) { const base = far[e], ei = e % FW; for (let n = 0; n < 16; n += 2) { const z = e + N8[n]; if (z < 0 || z >= far.length || Math.abs((z % FW) - ei) > 1 || cost[z] > 1e8) continue; const v = base + N8[n + 1] * cost[z]; if (v < far[z] - 0.01) { far[z] = v; nx.push(z); } } } cur = nx; }
     for (let j = 1; j < FH - 1; j++) for (let i = 1; i < FW - 1; i++) { const e = j * FW + i; if (far[e] > 1e8) continue; let bx = 0, by = 0; for (let n = 0; n < 16; n += 2) { const z = e + N8[n]; if (far[z] > 1e8) continue; const g = (far[e] - far[z]) / N8[n + 1]; if (g > 0) { const dx = (z % FW) - i, dy = Math.floor(z / FW) - j, l = dx && dy ? 0.707 : 1; bx += dx * l * g * g; by += dy * l * g * g; } } const l = Math.sqrt(bx * bx + by * by) || 1; this.fx[e] = bx / l; this.fy[e] = by / l; }
   }
+  /** The nearest cell where one can stand. */
+  private open(e: number): number { const { FW, FH, cost } = this; if (cost[e] < 1e8) return e; const ei = e % FW, ej = Math.floor(e / FW); let b = e, bd = 99; for (let j = Math.max(0, ej - 4); j <= Math.min(FH - 1, ej + 4); j++) for (let i = Math.max(0, ei - 4); i <= Math.min(FW - 1, ei + 4); i++) { const k = j * FW + i, q = (i - ei) ** 2 + (j - ej) ** 2; if (cost[k] < 1e8 && q < bd) { bd = q; b = k; } } return b; }
   reflow(): void { this.cost[0] = 0; }
-  way(x: number, y: number): [number, number, number] { const i = clamp(Math.floor(x - this.ox), 0, this.FW - 1), j = clamp(Math.floor(y - this.oy), 0, this.FH - 1), e = j * this.FW + i; return [this.fx[e], this.fy[e], this.far[e]]; }
+  way(x: number, y: number): [number, number, number] { const i = clamp(Math.floor(x - this.ox), 0, this.FW - 1), j = clamp(Math.floor(y - this.oy), 0, this.FH - 1), e = j * this.FW + i; if (this.far[e] > 1e8) { const o = this.open(e); if (o !== e) { const dx = this.ox + (o % this.FW) + 0.5 - x, dy = this.oy + Math.floor(o / this.FW) + 0.5 - y, l = Math.sqrt(dx * dx + dy * dy) || 1; return [dx / l, dy / l, this.far[o]]; } } return [this.fx[e], this.fy[e], this.far[e]]; }
 }
 /** Distance (in cells) to the nearest cell with the given value. */
 function edt(a: Uint8Array, W: number, H: number, v: number): Float32Array {

@@ -37,6 +37,12 @@ export const FOES: Record<string, FoeDef> = Object.fromEntries([
   F('smrtka', 'Smrtka z orloje', { hp: 2300, sp: 2.3, r: 1.0, h: 4, dmg: 18, reach: 3.2, wind: 0.8, rec: 0.9, xp: 60, cost: 0, mass: 30, ai: 'boss', drop: [['zelezo', 1], ['zelezo', 1], ['zelezo', 1]], txt: 'Celá staletí odbíjela lidem čas. Teď odbije tobě.' }),
 ].map(f => [f.k, f]));
 
+/** Guards: bigger, tougher, and each with its own trick. The number is Foe.el. */
+export interface Guard { n: string; d: string; c: number; from: number }
+export const GUARDS: Guard[] = [
+  { n: '', d: '', c: 0, from: 99 }, { n: 'Strážce', d: 'Velký a silný', c: 0xff4020, from: 1 }, { n: 'Žhavý strážce', d: 'Kudy jde, tam hoří zem', c: 0xff8a1e, from: 2 }, { n: 'Obrněný strážce', d: 'Krunýř rozbije jen rozpad', c: 0x9fc4ff, from: 3 }, { n: 'Rozštěpený strážce', d: 'Po smrti se rozpadne na tři', c: 0x8dff6a, from: 4 }, { n: 'Vůdce', d: 'Ostatní kolem něj zuří', c: 0xe070ff, from: 5 }, { n: 'Hromový strážce', d: 'Volá blesky, uhýbej z kruhů', c: 0x8fd4ff, from: 6 },
+];
+
 /* ───────────── words written on the scroll ───────────── */
 export type Tag = 'telo' | 'pest' | 'rozpad' | 'ohen' | 'blesk' | 'mraz' | 'jed' | 'duse' | 'stesti' | 'kletba';
 export interface Word { id: string; n: string; r: Rar; max: number; t: Tag; d: (l: number) => string; not?: string }
@@ -98,15 +104,21 @@ export type MisKind = 'tezba' | 'hnizda' | 'obrana' | 'lov';
 export const MISSIONS: Record<MisKind, { n: string; d: string }> = {
   tezba: { n: 'Těžba', d: 'Vytěž dost rudy a dostaň se k výtahu.' },
   hnizda: { n: 'Hnízda', d: 'Rozbij všechna hnízda v každém patře.' },
-  obrana: { n: 'Obrana', d: 'Braň tavicí pec, dokud nedotaví.' },
+  obrana: { n: 'Obrana', d: 'Drž se u tavicí pece, dokud nedotaví.' },
   lov: { n: 'Lov', d: 'Prokousej se dolů a skol pána hlubiny.' },
 };
 export interface Mission { region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[] }
+/** What makes a mission different: a danger and what it pays. */
+export interface Mod { id: string; n: string; d: string; loot: number; from: number; good?: boolean }
+export const MODS: Record<string, Mod> = Object.fromEntries(([
+  { id: 'zila', n: 'Bohatá ložiska', d: 'V každém patře o polovinu víc rudy.', loot: 0, from: 1, good: true }, { id: 'napisy', n: 'Nápisy na zdech', d: 'Začínáš se dvěma slovy navíc.', loot: 0, from: 2, good: true },
+  { id: 'krysy', n: 'Přemnožení', d: 'Nepřátel je o třetinu víc.', loot: 0.25, from: 2 }, { id: 'tma', n: 'Hustá tma', d: 'Tvoje světlo dosvítí jen na pár kroků.', loot: 0.25, from: 2 }, { id: 'silni', n: 'Strážci', d: 'V každém patře čeká silný strážce.', loot: 0.35, from: 3 }, { id: 'krehky', n: 'Křehká hlína', d: 'Kusy na tobě vydrží o čtvrtinu míň.', loot: 0.35, from: 4 }, { id: 'zurivi', n: 'Zuřivci', d: 'Nepřátelé jsou o pětinu rychlejší.', loot: 0.4, from: 5 }, { id: 'mlceni', n: 'Mlčení', d: 'Schopnosti se obnovují dvakrát pomaleji.', loot: 0.3, from: 6 },
+] as Mod[]).map(m => [m.id, m]));
 export const SHAPES: Shape[] = ['sin', 'dvoj', 'prsten', 'chodba', 'kriz'];
 /** What waits behind the next shaft. */
 export type Door = 'vyhen' | 'zila' | 'slovo' | 'truhla' | 'prokleti' | 'vytah' | 'boss';
 export const DOORS: Record<Door, { n: string; d: string }> = {
-  vyhen: { n: 'Výheň', d: 'Obnoví celé tělo' },
+  vyhen: { n: 'Výheň', d: 'Celé tělo a jedna pečeť' },
   zila: { n: 'Bohatá žíla', d: 'Dvakrát víc rudy' },
   slovo: { n: 'Nápis', d: 'Slovo navíc' },
   truhla: { n: 'Truhla', d: 'Kus výbavy nebo drahokam' },
