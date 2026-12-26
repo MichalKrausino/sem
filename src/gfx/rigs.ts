@@ -36,6 +36,6 @@ const RIG: Record<string, Rig> = {
 };
 export const RIGS = RIG;
 /** Places one creature, with its colours for burning, frost and blows. */
-export function drawFoe(p: Pen, f: Foe, w: World, al: number, take?: { k: number; m: Mx; o: Put }[]): void {
-  const x = lerp(f.px, f.x, al), z = lerp(f.py, f.y, al), a = mixAng(f.pa, f.a, al), m = mk(x, 0, z); let y = 0; if (f.st === 0) y = -(1 - outCubic(clamp(f.t / 0.55, 0, 1))) * f.d.h * f.size * 1.1; tr(m, 0, y, 0); ry(m, PI / 2 - a); sc(m, f.size); const fr = f.ice > 0, sl = f.slowT > 0, bu = f.burnT > 0; p.o = { flash: f.flash * 0.75, tint: fr ? 0x9fdcff : sl ? 0xc4dcff : bu ? 0xffc9a0 : f.poison > 0 ? 0xc8ffb0 : f.el ? 0xffd9c4 : 0xffffff, glow: fr ? 0x8fdcff : bu ? 0xff6a20 : f.el ? 0xff3a20 : 0xff7030, crack: fr ? 0.5 : bu ? 0.8 : f.el ? 0.55 : 0 }; p.take = take ?? null; const r = RIG[f.k]; if (r) r(p, f, m, 0, w); p.take = null;
+export function drawFoe(p: Pen, f: Foe, w: World, al: number, take?: { k: number; m: Mx; o: Put }[], own?: Put): void {
+  const x = lerp(f.px, f.x, al), z = lerp(f.py, f.y, al), a = mixAng(f.pa, f.a, al), m = mk(x, 0, z); let y = 0; if (f.st === 0) y = -(1 - outCubic(clamp(f.t / 0.55, 0, 1))) * f.d.h * f.size * 1.1; tr(m, 0, y, 0); ry(m, PI / 2 - a); sc(m, f.size); const fr = f.ice > 0, sl = f.slowT > 0, bu = f.burnT > 0; p.o = { flash: f.flash * 0.75, tint: fr ? 0x9fdcff : sl ? 0xc4dcff : bu ? 0xffc9a0 : f.poison > 0 ? 0xc8ffb0 : f.el ? 0xffd9c4 : 0xffffff, glow: fr ? 0x8fdcff : bu ? 0xff6a20 : f.el ? 0xff3a20 : 0xff7030, crack: fr ? 0.5 : bu ? 0.8 : f.el ? 0.55 : 0 }; if (own) p.o = own; p.take = take ?? null; const r = RIG[f.k]; if (r) r(p, f, m, 0, w); p.take = null;
 }

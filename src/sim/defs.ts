@@ -10,7 +10,7 @@ export const MATS: Mat[] = [
   M('hlina', 'Hlína', 'hlíny', 10, 1, 0, 0xb08a66, 0xff8a3c, ['hrouda', 'kus0', 'kus2'], 0, 0.95, 'Základ těla. Nabalí se sama.'),
   M('kamen', 'Kámen', 'kamene', 14, 1.1, 0, 0x8f9096, 0xff8a3c, ['kus0', 'kus1', 'kus2', 'kus3', 'plat'], 0, 0.88, 'Vydrží víc než hlína.'),
   M('uhli', 'Uhlí', 'uhlí', 8, 1.15, 0, 0x2b2726, 0xff5a1e, ['kus1', 'kus3'], 0, 0.6, 'Při rozpadu zapálí, koho zasáhne.'),
-  M('zelezo', 'Železo', 'železa', 21, 1.5, 1, 0xa5694a, 0xff7a3a, ['nuget', 'slitek', 'plat'], 1, 0.5, 'Tvrdé a těžké. Odhazuje nepřátele.'),
+  M('zelezo', 'Železo', 'železa', 21, 1.5, 1, 0x9a8a82, 0xff7a3a, ['nuget', 'plat', 'slitek'], 1, 0.44, 'Tvrdé a těžké. Odhazuje nepřátele.'),
   M('stribro', 'Stříbro', 'stříbra', 15, 1.35, 1, 0xdfe7f2, 0x9cc8ff, ['nuget', 'krystal', 'slitek'], 1, 0.25, 'Častěji zasáhne kriticky a zpomaluje.'),
   M('med', 'Měď', 'mědi', 15, 1.2, 1, 0xd9733c, 0x55f0c0, ['nuget', 'plat', 'slitek'], 1, 0.36, 'Přeskakují z ní blesky.'),
   M('cin', 'Cín', 'cínu', 14, 1.25, 1, 0xb9c3cf, 0x9fb4ff, ['slitek', 'nuget', 'plat'], 1, 0.3, 'Kde dopadne, zaduní zem.'),
@@ -27,12 +27,12 @@ export const MI: Record<string, number> = Object.fromEntries(MATS.map((m, i) => 
 export interface FoeDef { k: string; n: string; hp: number; sp: number; r: number; h: number; dmg: number; reach: number; wind: number; rec: number; xp: number; cost: number; mass: number; ai: 'honi' | 'strili' | 'vali' | 'hnizdo' | 'boss' | 'leti'; range?: number; shot?: string; drop?: [string, number][]; from?: number; txt: string }
 const F = (k: string, n: string, o: Partial<FoeDef> & { hp: number; sp: number; r: number; dmg: number }): FoeDef => ({ k, n, h: 1, reach: 1.1, wind: 0.42, rec: 0.6, xp: 1, cost: 1, mass: 1, ai: 'honi', txt: '', ...o });
 export const FOES: Record<string, FoeDef> = Object.fromEntries([
-  F('krysa', 'Sklepní krysa', { hp: 13, sp: 4.1, r: 0.32, h: 0.5, dmg: 4, reach: 0.95, wind: 0.3, rec: 0.5, xp: 1, cost: 1, mass: 0.5, txt: 'Rychlá a nikdy sama.' }),
-  F('permonik', 'Zblázněný permoník', { hp: 34, sp: 2.7, r: 0.4, h: 1.25, dmg: 8, reach: 1.25, wind: 0.5, rec: 0.7, xp: 2, cost: 2.4, mass: 1, drop: [['kamen', 0.35], ['*', 0.25]], txt: 'Kope do všeho, co se hýbe. V kapsách nosí rudu.' }),
-  F('lampar', 'Lampář', { hp: 26, sp: 2.5, r: 0.38, h: 1.25, dmg: 7, reach: 7.5, range: 7.5, wind: 0.6, rec: 1.9, xp: 3, cost: 3.2, mass: 1, ai: 'strili', shot: 'lampa', drop: [['uhli', 0.8]], from: 1, txt: 'Hází hořící lampy. Kde dopadnou, tam hoří zem.' }),
-  F('zmetek', 'Zmetek', { hp: 78, sp: 2.05, r: 0.58, h: 1.5, dmg: 13, reach: 1.6, wind: 0.68, rec: 0.9, xp: 4, cost: 4, mass: 2.4, drop: [['hlina', 1], ['hlina', 0.6], ['kamen', 0.5]], from: 1, txt: 'Golem, který se mistrovi nepovedl. Závidí ti šém.' }),
-  F('chrlic', 'Chrlič', { hp: 42, sp: 3.1, r: 0.45, h: 1.3, dmg: 8, reach: 8.5, range: 8.5, wind: 0.55, rec: 1.7, xp: 3, cost: 3.6, mass: 1.2, ai: 'leti', shot: 'voda', drop: [['kamen', 0.9]], from: 2, txt: 'Létá a plive ledovou vodu.' }),
-  F('kolecko', 'Orlojní kolo', { hp: 66, sp: 2.4, r: 0.55, h: 1.05, dmg: 15, reach: 9, range: 9, wind: 0.75, rec: 1.2, xp: 4, cost: 4.4, mass: 2, ai: 'vali', drop: [['zelezo', 0.9], ['zelezo', 0.4]], from: 2, txt: 'Utržené z orloje. Rozjede se po přímce a zastaví ho jen zeď.' }),
+  F('krysa', 'Sklepní krysa', { hp: 15, sp: 4.5, r: 0.32, h: 0.5, dmg: 5, reach: 1.0, wind: 0.26, rec: 0.45, xp: 1, cost: 1, mass: 0.5, txt: 'Rychlá a nikdy sama.' }),
+  F('permonik', 'Zblázněný permoník', { hp: 38, sp: 3.0, r: 0.4, h: 1.25, dmg: 10, reach: 1.3, wind: 0.42, rec: 0.7, xp: 2, cost: 2.4, mass: 1, drop: [['kamen', 0.35], ['*', 0.25]], txt: 'Kope do všeho, co se hýbe. V kapsách nosí rudu.' }),
+  F('lampar', 'Lampář', { hp: 26, sp: 2.5, r: 0.38, h: 1.25, dmg: 9, reach: 7.5, range: 7.5, wind: 0.6, rec: 1.9, xp: 3, cost: 3.2, mass: 1, ai: 'strili', shot: 'lampa', drop: [['uhli', 0.8]], from: 1, txt: 'Hází hořící lampy. Kde dopadnou, tam hoří zem.' }),
+  F('zmetek', 'Zmetek', { hp: 88, sp: 2.4, r: 0.58, h: 1.5, dmg: 17, reach: 1.7, wind: 0.6, rec: 0.9, xp: 4, cost: 4, mass: 2.4, drop: [['hlina', 1], ['hlina', 0.6], ['kamen', 0.5]], from: 1, txt: 'Golem, který se mistrovi nepovedl. Závidí ti šém.' }),
+  F('chrlic', 'Chrlič', { hp: 42, sp: 3.1, r: 0.45, h: 1.3, dmg: 10, reach: 8.5, range: 8.5, wind: 0.55, rec: 1.7, xp: 3, cost: 3.6, mass: 1.2, ai: 'leti', shot: 'voda', drop: [['kamen', 0.9]], from: 2, txt: 'Létá a plive ledovou vodu.' }),
+  F('kolecko', 'Orlojní kolo', { hp: 66, sp: 2.4, r: 0.55, h: 1.05, dmg: 18, reach: 9, range: 9, wind: 0.75, rec: 1.2, xp: 4, cost: 4.4, mass: 2, ai: 'vali', drop: [['zelezo', 0.9], ['zelezo', 0.4]], from: 2, txt: 'Utržené z orloje. Rozjede se po přímce a zastaví ho jen zeď.' }),
   F('hnizdo', 'Krysí hnízdo', { hp: 190, sp: 0, r: 0.95, h: 1, dmg: 0, xp: 8, cost: 0, mass: 99, ai: 'hnizdo', txt: 'Dokud stojí, lezou z něj krysy.' }),
   F('smrtka', 'Smrtka z orloje', { hp: 2300, sp: 2.3, r: 1.0, h: 4, dmg: 18, reach: 3.2, wind: 0.8, rec: 0.9, xp: 60, cost: 0, mass: 30, ai: 'boss', drop: [['zelezo', 1], ['zelezo', 1], ['zelezo', 1]], txt: 'Celá staletí odbíjela lidem čas. Teď odbije tobě.' }),
 ].map(f => [f.k, f]));

@@ -34,7 +34,7 @@ void main(){
   float rough = vM.r, metal = vM.g, em = vM.b; float dv = .5;
   if (L > 0) { vec3 t = texture(uDet, vec3(uv, float(L))).rgb; dv = t.r; vec2 b = (t.gb - .5) * (L == 1 || L == 7 ? 1.5 : 1.); vec3 up = abs(N.y) > .9 ? vec3(1,0,0) : vec3(0,1,0), tx = normalize(cross(up, N)), ty = cross(N, tx); N = normalize(N + (tx * b.x + ty * b.y)); }
   vec3 base = vC.rgb * vT.rgb; base *= base; if (vT.a > .5) { metal = max(metal, vX.b); rough = vX.b > .5 ? vX.a : rough; } base *= .5 + dv * 1.05; float ao = vC.a; bool gem = L == 8;
-  vec3 K = uKey.xyz - vP; float d = length(K); K /= max(d, 1e-3); vec4 lm = texture(uLM, lmuv(vP.xz + N.xz * .45)); vec3 lit = uAmb * (.55 + .45 * N.y) * ao * 1.5; vec3 spec = vec3(0.); float vis = lm.a, self = vG.a;
+  vec3 K = uKey.xyz - vP; float d = length(K); K /= max(d, 1e-3); vec4 lm = texture(uLM, lmuv(vP.xz + N.xz * .45)); vec3 lit = uAmb * (.75 + .35 * N.y + .5 * max(N.z, 0.)) * ao * 2.1; vec3 spec = vec3(0.); float vis = lm.a, self = vG.a;
   float gl = mix(28., 90., 1. - rough); vec3 F0 = mix(vec3(.04), base, metal);
   if (self > .5) { /* the golem is his own lamp: lit from the side of the viewer, burning between the pieces */
     vec3 A = normalize(vec3(-.45, .85, .55)); float nd = max(dot(N, A), 0.); lit += uSelf * (.92 * nd * nd + .1) * (.25 + .75 * ao); vec3 H = normalize(A + V); spec += uSelf * pow(max(dot(N, H), 0.), gl) * (1.15 - rough) * .9; float in_ = max(dot(N, K), 0.) * exp(-d * 1.5) * 2.6; lit += vG.rgb * vG.rgb * in_ * (.3 + ao); float rim = pow(1. - max(dot(N, V), 0.), 3.); lit += vG.rgb * vG.rgb * rim * .35 * ao; vec3 B = normalize(vec3(.6, .35, -.7)); lit += uAmb * 9. * max(dot(N, B), 0.) * ao;
@@ -43,7 +43,7 @@ void main(){
   lit += lm.rgb * (.6 + .4 * N.y) * (.35 + .65 * ao); spec += lm.rgb * pow(max(N.y * .6 + dot(N, V) * .4, 0.), 6.) * (1.05 - rough) * .5;
   vec3 c = base * lit * (1. - metal * .72) + spec * mix(vec3(.25), F0 * 2.4, metal) + base * metal * (lm.rgb * .5 + lit * .28);
   if (gem) { float f = pow(1. - max(dot(N, V), 0.), 2.); vec3 q = base * (lit * .7 + vG.rgb * (.35 + .5 * dv) * (.4 + .6 * self)) + vG.rgb * vG.rgb * f * .9 + spec * 1.4; c = q + base * pow(dv, 3.) * 1.6; }
-  /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 k = texture(uCr, uv * .55 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * (1.9 + .5 * sin(uT * 3. + k.b * 12.)); }
+  /* glowing cracks */ if (vX.g > .003 && em < .1 && !gem) { vec3 k = texture(uCr, uv * .55 + vT.r * .37).rgb; float cr = smoothstep(.45, .95, k.r) * vX.g * 1.35; c += vG.rgb * vG.rgb * cr * mix(1.05, 1.75, smoothstep(.55, 1., cr)) * (1. + .22 * sin(uT * 3. + k.b * 12.)); }
   if (em > .02) { vec3 e = vC.rgb * (self > .5 || vT.a > .5 ? vG.rgb : vec3(1.)); c = mix(c, e * e * (2.6 + .5 * sin(uT * 5. + vP.x * 3.)), smoothstep(.02, .5, em)); }
   c += haze(vP.xz, lm.rgb, vis); c = mix(c, c * 1.6 + vec3(.62, .4, .24), vX.r); o = vec4(tone(c), 1.);
 }`;
