@@ -1,0 +1,51 @@
+// Signs carved into the clay: what the golem is, whatever he wears. Every sign takes some room and is earned by a deed.
+export type Druh = 'pest' | 'rozpad' | 'telo' | 'sem' | 'duse' | 'ohen' | 'stesti' | 'zakon';
+export const DRUHY: Record<Druh, string> = { pest: 'Pěsti', rozpad: 'Rozpad', telo: 'Tělo', sem: 'Schopnosti', duse: 'Spojenci', ohen: 'Živly', stesti: 'Kořist', zakon: 'Zákony' };
+/** `c` room it takes, `u` the deed: counter, how much, words. */
+export interface Znak { id: string; n: string; c: number; t: Druh; d: string; u: [string, number, string] }
+const Z = (id: string, n: string, c: number, t: Druh, d: string, k: string, m: number, u: string): Znak => ({ id, n, c, t, d, u: [k, m, u] });
+const L: Znak[] = [
+  Z('ruce', 'Dlouhé ruce', 1, 'pest', 'Pěstmi dosáhneš o 12\u00a0% dál.', 'k:pest', 150, 'Zabij pěstmi 150 nepřátel'),
+  Z('prvnirana', 'První rána', 2, 'pest', 'Kdo má ještě plné zdraví, dostane od pěsti o 80\u00a0% víc.', 'k:pest', 600, 'Zabij pěstmi 600 nepřátel'),
+  Z('rozehrati', 'Rozehřátí', 2, 'pest', 'Každý zásah pěstí tě zrychlí o 3\u00a0%, nejvýš o 36\u00a0%. Po vteřině klidu vychladneš.', 'serie', 40, 'Zabij 40 nepřátel v řadě'),
+  Z('drtic', 'Drtič', 2, 'pest', 'Omráčeným, zmrzlým a připoutaným ubíráš o 35\u00a0% víc.', 'k:mraz', 120, 'Zabij 120 zmrzlých nebo zpomalených'),
+  Z('tanec', 'Tanec', 2, 'pest', 'Po každém složení jsou tvoje první tři údery silné.', 'slozil', 400, 'Slož se 400×'),
+  Z('lehke', 'Lehké kusy', 1, 'rozpad', 'Rozpad doletí o 15\u00a0% dál.', 'k:rozpad', 150, 'Zabij rozpadem 150 nepřátel'),
+  Z('metla', 'Metla', 1, 'rozpad', 'Kusy při návratu posbírají rudu a jiskry po celé síni.', 'rudy', 1000, 'Přines 1\u00a0000 kusů kovu'),
+  Z('dech', 'Druhý dech', 2, 'rozpad', 'Když rozpad zabije aspoň pět nepřátel, hned se obnoví.', 'najednou', 8, 'Zabij jedním rozpadem 8 nepřátel'),
+  Z('metronom', 'Metronom', 2, 'rozpad', 'Na rozpad do rytmu máš dvakrát víc času a navážeš ho třikrát po sobě.', 'rytmus', 60, 'Rozpadni se 60× do rytmu'),
+  Z('trhavina', 'Trhavina', 3, 'rozpad', 'Každý šestý kus při rozpadu vybuchne.', 'k:rozpad', 1000, 'Zabij rozpadem 1\u00a0000 nepřátel'),
+  Z('nohy', 'Rychlé nohy', 1, 'telo', 'Běháš o 8\u00a0% rychleji.', 'patra', 5, 'Projdi 5 pater'),
+  Z('krev', 'Hliněná krev', 1, 'telo', 'Hlína se na tebe začne nabalovat už po vteřině klidu.', 'patra', 12, 'Projdi 12 pater'),
+  Z('plnetelo', 'Plné tělo', 1, 'telo', 'Na výpravu vyrazíš s plným tělem.', 'vyhry', 5, 'Dokonči 5 výprav'),
+  Z('trny', 'Trny', 2, 'telo', 'Kdo tě udeří zblízka, sám se poraní.', 'ztraty', 300, 'Přijď o 300 kusů těla'),
+  Z('srostle', 'Srostlé kusy', 2, 'telo', 'Upadlé kusy se nikdy nerozdrtí a počkají na tebe dvakrát déle.', 'kusy', 30, 'Měj na sobě 30 kusů'),
+  Z('pecet', 'Čtvrtá pečeť', 3, 'telo', 'Šém má čtyři pečeti místo tří.', 'vstal', 10, 'Vstaň desetkrát z holého šému'),
+  Z('brk', 'Písařův brk', 1, 'sem', 'Schopnosti se obnoví o 12\u00a0% dřív.', 'schopnosti', 60, 'Použij 60 schopností'),
+  Z('siroka', 'Široká slova', 1, 'sem', 'Výbuchy a schopnosti zasáhnou o 14\u00a0% větší místo.', 'slova', 25, 'Poznej 25 slov'),
+  Z('dozvuk', 'Dozvuk', 2, 'sem', 'Když použiješ schopnost, 4\u00a0s ubíráš o 25\u00a0% víc.', 'schopnosti', 250, 'Použij 250 schopností'),
+  Z('treti', 'Třetí hlas', 3, 'sem', 'Každá třetí schopnost je hned zase připravená.', 'k:sem', 400, 'Zabij schopnostmi 400 nepřátel'),
+  Z('verni', 'Věrní', 1, 'duse', 'Spojenci s tebou zůstanou o polovinu déle.', 'k:ally', 60, 'Tvoji spojenci zabijí 60 nepřátel'),
+  Z('velitel', 'Velitel', 2, 'duse', 'Spojenci ubírají o 40\u00a0% víc.', 'k:ally', 250, 'Tvoji spojenci zabijí 250 nepřátel'),
+  Z('obet', 'Oběť', 2, 'duse', 'Když tvůj spojenec zmizí, vybuchne.', 'k:ally', 700, 'Tvoji spojenci zabijí 700 nepřátel'),
+  Z('zilyohen', 'Oheň v žilách', 2, 'ohen', 'Oheň ubírá o 45\u00a0% víc.', 'k:ohen', 250, 'Upal 250 nepřátel'),
+  Z('vodic', 'Vodič', 2, 'ohen', 'Blesky přeskočí o dva nepřátele dál.', 'k:blesk', 250, 'Zabij bleskem 250 nepřátel'),
+  Z('jedova', 'Jedová krev', 2, 'ohen', 'Jed ubírá o 45\u00a0% víc a kdo tě udeří, ten se otráví.', 'k:jed', 250, 'Otrav k smrti 250 nepřátel'),
+  Z('vecnyled', 'Věčný led', 2, 'ohen', 'Zmrzlí zůstanou zmrzlí o polovinu déle.', 'k:mraz', 400, 'Zabij 400 zmrzlých nebo zpomalených'),
+  Z('krevni', 'Krveprolití', 2, 'ohen', 'Krvácejícím ubere rozpad o 40\u00a0% víc.', 'k:krev', 250, 'Nech vykrvácet 250 nepřátel'),
+  Z('gros', 'Kutnohorský groš', 1, 'stesti', 'Z žil padá o 20\u00a0% víc rudy.', 'rudy', 400, 'Přines 400 kusů kovu'),
+  Z('zak', 'Písařův žák', 1, 'stesti', 'Učíš se o 15\u00a0% rychleji.', 'slova', 12, 'Poznej 12 slov'),
+  Z('ctyrlistek', 'Čtyřlístek', 2, 'stesti', 'Vzácná slova i kořist padají o 15\u00a0% častěji.', 'straz', 20, 'Poraž 20 strážců'),
+  Z('zasoba', 'Zásoba slov', 2, 'stesti', 'Slova můžeš na výpravě vyměnit ještě dvakrát.', 'slova', 40, 'Poznej 40 slov'),
+  Z('strazce', 'Strážce', 4, 'zakon', 'Když stojíš, sílíš: po vteřině ubíráš o 50\u00a0% víc a rány tě bolí o 40\u00a0% míň. První krok to zruší.', 'obrany', 4, 'Ubraň čtyřikrát pec'),
+  Z('poutnik', 'Poutník', 4, 'zakon', 'Každých 7 metrů běhu nabije tvůj příští úder. Dá trojnásob a udeří s ním blesk.', 'metry', 8000, 'Uběhni v podzemí 8\u00a0km'),
+  Z('berserk', 'Berserk', 4, 'zakon', 'Čím méně kusů na sobě máš, tím rychleji bušíš. Nejvýš dvakrát.', 'k:pest', 3000, 'Zabij pěstmi 3\u00a0000 nepřátel'),
+  Z('pacifista', 'Pacifista', 4, 'zakon', 'Tvoje pěsti nikoho neudeří. Rozpad ubírá o 80\u00a0% víc a obnovuje se o třetinu rychleji.', 'k:rozpad', 3000, 'Zabij rozpadem 3\u00a0000 nepřátel'),
+  Z('sklo', 'Skleněné srdce', 4, 'zakon', 'Ubíráš dvojnásob, ale každá rána ti vezme aspoň tři kusy těla.', 'cista', 12, 'Projdi 12 pater a neztrať v nich ani kus'),
+  Z('hladovy', 'Hladový', 4, 'zakon', 'Hlína se na tebe sama nenabaluje. Zato ti přiroste kus za každé tři zabité.', 'k:vse', 5000, 'Zabij 5\u00a0000 nepřátel'),
+  Z('roj', 'Roj', 4, 'zakon', 'Uneseš jen polovinu kusů, ale rozpad má tři nabití a obnovuje se o třetinu rychleji.', 'rytmus', 300, 'Rozpadni se 300× do rytmu'),
+  Z('obr', 'Obr', 5, 'zakon', 'Uneseš o 14 kusů víc a každý kus ti přidá 1\u00a0% síly. Běháš pomaleji a rozpad se obnovuje o polovinu déle.', 'kusy', 45, 'Měj na sobě 45 kusů'),
+  Z('alchymista', 'Alchymista', 5, 'zakon', 'Schopnosti nečekají. Každé použití tě ale stojí tři kusy těla.', 'schopnosti', 800, 'Použij 800 schopností'),
+  Z('plukovnik', 'Plukovník', 5, 'zakon', 'Tvoje pěsti ubírají o polovinu míň, spojenci dvojnásob a zůstanou o polovinu déle.', 'k:ally', 2000, 'Tvoji spojenci zabijí 2\u00a0000 nepřátel'),
+];
+export const ZNAKY: Record<string, Znak> = Object.fromEntries(L.map(z => [z.id, z]));
