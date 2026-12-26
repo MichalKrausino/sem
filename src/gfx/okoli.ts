@@ -53,7 +53,7 @@ export class Okoli {
   }
   /** Hands over what can be seen. */
   draw(B: Batch, cx: number, cz: number, gx: number, gz: number, front: number, gates: { x: number; y: number; t: number }[]): void {
-    for (const p of this.L) { if (Math.abs(p.x - cx) > 13.5 + p.r || p.z - cz > 7.5 + p.r || p.z - cz < -11.5 - p.r) continue; if (!p.w) { let open = false; for (const g of gates) if (g.t > -0.05 && Math.hypot(g.x - p.x, g.y - p.z) < 1.25 + p.r * 0.7) open = true; if (!open) B.put(p.k, p.m, { tint: p.t }); continue; } const ex = p.x - gx, ez = p.z - gz, k = Math.max((1 - smooth(2.6, 6.2, Math.hypot(ex * 0.62, ez * 0.9 - 2.2))) * smooth(-0.6, 1, ez), smooth(front, front + 0.8, p.z)); if (k > 0.01) { const m = TMP; m.set(p.m); m[5] *= 1 - 0.84 * k; B.put(p.k, m, { tint: p.t }); } else B.put(p.k, p.m, { tint: p.t }); }
+    for (const p of this.L) { if (Math.abs(p.x - cx) > 13.5 + p.r || p.z - cz > 7.5 + p.r || p.z - cz < -11.5 - p.r) continue; if (!p.w) { let open = false; for (const g of gates) if (g.t > -0.05 && Math.hypot(g.x - p.x, g.y - p.z) < 1.25 + p.r * 0.7) open = true; if (!open) B.put(p.k, p.m, { tint: p.t }); continue; } const ex = p.x - gx, ez = p.z - gz, k = Math.max((1 - smooth(2.6, 6.2, Math.hypot(ex * 0.62, ez * 0.9 - 2.2))) * smooth(-0.6, 1, ez), smooth(front, front + 0.8, p.z)); if (k > 0.01) { const m = TMP; m.set(p.m); /* it sinks into the floor, the stones keep their shape */ m[7] -= 0.84 * k * m[5] * this.A.shapes[p.k].hi[1]; B.put(p.k, m, { tint: p.t }); } else B.put(p.k, p.m, { tint: p.t }); }
   }
 }
 const CELLS = HM / 2, TMP = new Float32Array(12);
