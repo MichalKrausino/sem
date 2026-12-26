@@ -5,6 +5,7 @@ import type { Foe } from './foes.js';
 import { cloud, crack, jump } from './golem.js';
 import { root, skeleton } from './moc.js';
 import type { World } from './world.js';
+import { KOUZLA, ZBRANE } from './zbrane.js';
 
 export interface Weapon { id: string; n: string; per: number; reach: number; arc: number; dmg: number; kb: number; combo: number; heavy: number; quake?: number; crit?: number; /** throws instead of striking */ fire?: (w: World, a: number, dmg: number, heavy: boolean) => void; /** jumps at the target from this far */ lunge?: number; on?: (w: World, f: Foe, heavy: boolean) => void; big?: (w: World, x: number, y: number, a: number, n: number) => void; d: string }
 export const WEAPONS: Record<string, Weapon> = Object.fromEntries(([
@@ -27,6 +28,7 @@ export const WEAPONS: Record<string, Weapon> = Object.fromEntries(([
   { id: 'cisar', n: 'Císařské řemdihy', per: 0.58, reach: 2.45, arc: 6.3, dmg: 8.9, kb: 2.2, combo: 4, heavy: 1.55, crit: 0.05, d: 'Točí se kolem dokola a nikdy neminou.' },
   { id: 'hvezda', n: 'Hvězdné pěsti', per: 0.5, reach: 1.9, arc: 2.1, dmg: 10.2, kb: 2.6, combo: 4, heavy: 1.5, d: 'Každý čtvrtý úder shodí na nepřítele hvězdu.', big: (w, x, y) => { const f = w.near(x, y, 2.6).sort((a, b) => b.hp - a.hp)[0]; w.meteor(f ? f.x : x, f ? f.y : y, 30 * w.s.punch, 1.6, 0.4); } },
   { id: 'kotva', n: 'Kotva z hlubiny', per: 0.86, reach: 4, arc: 1, dmg: 20, kb: -6, combo: 3, heavy: 1.7, quake: 2.2, d: 'Hák na řetězu. Dosáhne daleko a každého přitáhne k tobě.' },
+  ...ZBRANE,
 ] as Weapon[]).map(w => [w.id, w]));
 
 export interface Ability { id: string; n: string; cd: number; aim: 'smer' | 'misto' | 'sam'; r?: number; len?: number; d: string; use: (w: World, dx: number, dy: number, d: number) => void }
@@ -73,4 +75,5 @@ export const ABIL: Record<string, Ability> = Object.fromEntries([
   A('cisar', 'Císařský rozkaz', 18, 'sam', 'Na 6\u00a0s zasáhne každá tvoje rána kriticky.', w => { w.m.decree = 6; w.say('rage', w.g.x, w.g.y, 3); }),
   A('hvezda', 'Velký meteorit', 14, 'misto', 'Kam ukážeš, tam za vteřinu dopadne obrovský meteorit.', (w, dx, dy, d) => { const [x, y] = spot(w, dx, dy, d, 9); w.say('meteor', x, y, 0.95, 3.4); w.after(0.95, () => { w.blast(x, y, 3.3, 125, 'meteor'); w.zone('ohen', x, y, 2.4, 3.5, 24, true); w.say('meteorbum', x, y, 3.4); }); }, { r: 3.3 }),
   A('promena', 'Proměna', 22, 'sam', 'Nepřátelé kolem na 3\u00a0s ztuhnou ve zlato. Když je rozbiješ, zlato je tvoje.', w => { const g = w.g; w.say('promena', g.x, g.y, 6.4); for (const f of w.near(g.x, g.y, 6.4)) { if (f.d.ai === 'boss') f.stun = Math.max(f.stun, 1); else if (f.d.ai !== 'hnizdo') { f.ice = 3; f.zlat = true; } w.hit(f, 12, 'dopad'); } }),
+  ...KOUZLA,
 ].map(a => [a.id, a]));

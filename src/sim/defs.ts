@@ -207,7 +207,7 @@ export const MISSIONS: Record<MisKind, { n: string; d: string }> = {
   lov: { n: 'Lov', d: 'Prokousej se dolů a skol pána hlubiny.' },
   propast: { n: 'Propast', d: 'Nemá dno. V každém pátém patře čeká pán hlubiny a po něm výtah: vezmi si odměnu, nebo jdi níž.' },
 };
-export interface Mission { /** the workshop instead of a mission: stage of every station */ home?: Record<string, number>; region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[]; /** the lord was beaten: pieces out of legends may fall */ myth?: boolean }
+export interface Mission { /** the workshop instead of a mission: stage of every station */ home?: Record<string, number>; region: number; kind: MisKind; floors: number; hour: number; seed: number; mods: string[]; /** the lord was beaten: pieces out of legends may fall */ myth?: boolean; /** sets whose pieces fall here */ sets?: string[] }
 /** What makes a mission different: a danger and what it pays. */
 export interface Mod { id: string; n: string; d: string; loot: number; from: number; good?: boolean }
 export const MODS: Record<string, Mod> = Object.fromEntries(([
