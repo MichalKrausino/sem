@@ -13,10 +13,11 @@ import { DT, World } from '../sim/world.js';
 import { $, btn, clock, cnt, h, ico, num, onTap } from '../ui/dom.js';
 import { Hud, wordCards } from '../ui/hud.js';
 import { Controls } from '../ui/input.js';
+import { pauseCard } from '../ui/pauza.js';
 import { Base } from '../ui/base.js';
 import { hourName, pack, settle } from '../meta/meta.js';
 import { QUESTS } from '../meta/meta.js';
-import { EVENTS, MI, REGIONS, WORDS } from '../sim/defs.js';
+import { EVENTS, MI, REGIONS } from '../sim/defs.js';
 import { ZNAKY } from '../sim/znaky.js';
 import { Home } from './home.js';
 import { load, store, type Save } from './save.js';
@@ -54,7 +55,7 @@ class App {
   private begin(m: Mission, demo: boolean): void { this.w = new World(m, pack(this.s)); this.bot = demo ? new Bot(this.w, 'solid', m.seed) : null; this.floor = -1; this.acc = 0; this.paused = 0; this.end = 0; this.wait = 0; this.slow = 1; this.v.dress(this.w); this.hall(); this.hud.reset(this.w); if (!demo) sound.song(REGIONS[m.region].id, { lv: 0 }); }
   private hall(): void { const w = this.w; if (this.floor === w.floor || w.mis.home) return; this.floor = w.floor; this.v.setCave(w.cave, w.mis.region, w.mis.seed + w.floor); this.v.snap(w.g.x, w.g.y); this.v.rig.reset(); }
   /** Pause; the same key goes back. */ private unpause: (() => void) | null = null;
-  pause(): void { if (this.unpause) { this.unpause(); return; } if (this.mode === 'dilna' && !this.over) { this.base.sheet(null); return; } if (this.mode !== 'hra' || this.over || this.w.phase === 'konec') return; this.paused = 1; this.c.clear(); sound.muffle(420); const w = this.w, close = (): void => { this.unpause = null; this.show(null); this.paused = 0; this.last = 0; sound.muffle(20000); }; this.unpause = close; const words = Object.keys(w.words); const m = h('div', 'menu', h('h2', '', 'Pauza'), h('div', 'sl2', btn('b hl1', close, 'Pokračovat'), btn('b', () => { this.unpause = null; this.show(null); this.paused = 0; w.finish(false); this.end = 0.01; }, 'Vzdát výpravu'), this.camera(), h('p', 'sl', words.length ? 'Slova v šému: ' + words.map(k => WORDS[k].n + (w.words[k] > 1 ? '\u00a0' + w.words[k] : '')).join(', ') : 'Co jsi vytěžil, ti zůstane, i když výpravu vzdáš.')), this.toggles()); this.show(h('div', 'over', m)); }
+  pause(): void { if (this.unpause) { this.unpause(); return; } if (this.mode === 'dilna' && !this.over) { this.base.sheet(null); return; } if (this.mode !== 'hra' || this.over || this.w.phase === 'konec') return; this.paused = 1; this.c.clear(); sound.muffle(420); const w = this.w, close = (): void => { this.unpause = null; this.show(null); this.paused = 0; this.last = 0; sound.muffle(20000); }; this.unpause = close; this.show(pauseCard(w, this.s, this.P, { go: close, give: () => { this.unpause = null; this.show(null); this.paused = 0; w.finish(false); this.end = 0.01; }, set: () => this.settings(() => { this.unpause = null; this.pause(); }) })); }
   private toggles(): HTMLElement { const S = this.s.set, sw = (t: string, on: () => boolean, f: (v: boolean) => void): HTMLElement => { const b = btn('prep', () => { f(!on()); b.setAttribute('aria-checked', String(on())); this.apply(); store(this.s); }, h('span', '', t), h('i', '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on())); return b; }; return h('div', 'sl2', sw('Hudba', () => S.music > 0, v => { S.music = v ? 0.75 : 0; }), sw('Zvuky', () => S.sound > 0, v => { S.sound = v ? 0.9 : 0; }), Sound.silent ? sw('Hrát i v\u00a0tichém režimu', () => S.loud, v => { S.loud = v; }) : null, sw('Čísla zranění', () => S.nums, v => { S.nums = v; }), sw('Ovládání pro leváky', () => S.left, v => { S.left = v; }), sw('Ukázat počet snímků', () => S.fps, v => { S.fps = v; })); }
   /** How far the camera stands. */
   private camera(): HTMLElement { const S = this.s.set; return h('div', 'prep volba', h('span', '', 'Kamera'), h('div', 'trojka', ...['Blízko', 'Dál', 'Nejdál'].map((t, i) => { const b = btn('', () => { S.cam = i; for (const [k, e] of [...b.parentElement!.children].entries()) e.setAttribute('aria-pressed', String(k === i)); store(this.s); }, t); b.setAttribute('aria-pressed', String(S.cam === i)); return b; }))); }

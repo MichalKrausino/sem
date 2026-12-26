@@ -5,7 +5,7 @@ import sys, os, json, struct, gzip, subprocess, importlib, time, glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); D=os.path.dirname(os.path.abspath(__file__)); OUT=D+'/../assets'; P=2048
 from soch import *
 from soch import _I
-MOD=('golem','zbroj','kusy','kulisy','tvorove','dilna','stavby')
+MOD=('golem','zbroj','cechy','pomucky','kusy','kulisy','tvorove','dilna','stavby')
 def models():
     """name -> function that gives the sculpture."""
     R={}
@@ -42,15 +42,24 @@ def assemble():
         f=D+'/mezi/%s.npz'%n
         if os.path.exists(f): Z[n]=dict(np.load(f))
         else: print('chybí',n)
-    groups={}; [groups.setdefault(str(z['skup']),[]).append(n) for n,z in Z.items()]; base=0; info={}; J=[]; VB=[]; IB=[]; v0=i0=0
-    reg=sorted(g for g in groups if g.startswith('kraj')); groups['stale']=[n for g in groups if g not in reg for n in groups[g]]; com=['stale']; plan=[]
+    groups={}; [groups.setdefault(str(z['skup']),[]).append(n) for n,z in Z.items()]; base=0; mem=json.load(open(D+'/mezi/satna.json')) if os.path.exists(D+'/mezi/satna.json') else {}; info={}; J=[]; VB=[]; IB=[]; v0=i0=0
+    reg=sorted(g for g in groups if g.startswith('kraj')); worn=[n for n in groups.get('zbroj',[]) if not n.endswith('_hlina')]; groups['stale']=[n for g in groups if g not in reg for n in groups[g] if n not in worn]; # what is worn is painted into the wardrobe only when somebody wears it
+    com=['stale']; plan=[]
     for g in com: pos,n=pack({k:(Z[k]['img'].shape[1],Z[k]['img'].shape[0]) for k in groups[g]},0); plan.append((g,pos,n,base)); info[g]=[base,n]; base+=n
     for g in reg: pos,n=pack({k:(Z[k]['img'].shape[1],Z[k]['img'].shape[0]) for k in groups[g]},0); assert n==1,(g,n); plan.append((g,pos,n,base+(g!='kraj0'))) # the first region builds the workshop too, so its page stays
     for f in glob.glob(OUT+'/atlas*'): os.remove(f)
+    plan.append(('satna',{n:(0,0,0) for n in worn},1,base+2))
+    for f in glob.glob(OUT+'/s_*.webp'):
+        if os.path.basename(f)[2:-5] not in worn: os.remove(f)
     for g,pos,n,b in plan:
-        im=np.zeros((n,P,P,4),np.uint8); im[...,:3]=90; use=0
-        for k,(i,x,y) in pos.items(): t=Z[k]['img']; h,w=t.shape[:2]; im[i,y:y+h,x:x+w]=t; use+=w*h
-        for i in range(n): nm='atlas_%s'%(g if g.startswith('kraj') else b+i); Image.fromarray(im[i,:,:,:3]).save('%s/%s.webp'%(OUT,nm),quality=82,method=6); m=cv2.resize(im[i,:,:,3],(P//2,P//2),interpolation=cv2.INTER_NEAREST); Image.fromarray(m).convert('RGB').save('%s/%s_m.webp'%(OUT,nm),quality=80,method=6)
+        if g=='satna':
+            for k in worn:
+                t=Z[k]['img']; h,w=t.shape[:2]; assert w<=512 and h<=512,(k,w,h); f='%s/s_%s.webp'%(OUT,k); c=np.zeros((h,w+w//2,3),np.uint8); c[:,:w]=t[:,:,:3]; c[:h//2,w:]=cv2.resize(t[:,:,3],(w//2,h//2),interpolation=cv2.INTER_NEAREST)[:,:,None]; c[h//2:,w:]=c[h//2-1:h//2,w:]; st=str(Z[k]['klic']); mem.get(k)==st and os.path.exists(f) or Image.fromarray(c).save(f,quality=84,method=6); mem[k]=st
+            json.dump(mem,open(D+'/mezi/satna.json','w')); print('šatna    %3d kusů, %.2f MB'%(len(worn),sum(os.path.getsize('%s/s_%s.webp'%(OUT,k)) for k in worn)/1e6))
+        im=np.zeros((n if g!='satna' else 0,P,P,4),np.uint8); im[...,:3]=90; use=0
+        for k,(i,x,y) in pos.items():
+            if g!='satna': t=Z[k]['img']; h,w=t.shape[:2]; im[i,y:y+h,x:x+w]=t; use+=w*h
+        for i in range(n if g!='satna' else 0): nm='atlas_%s'%(g if g.startswith('kraj') else b+i); Image.fromarray(im[i,:,:,:3]).save('%s/%s.webp'%(OUT,nm),quality=82,method=6); m=cv2.resize(im[i,:,:,3],(P//2,P//2),interpolation=cv2.INTER_NEAREST); Image.fromarray(m).convert('RGB').save('%s/%s_m.webp'%(OUT,nm),quality=80,method=6)
         print('%-8s %3d tvarů, %d stran, zaplněno %d %%'%(g,len(pos),n,100*use/(n*P*P)))
         for k,(i,x,y) in pos.items():
             z=Z[k]; o1=z['idx'].astype(np.int32).copy(); SO.so_order(_I(o1),len(o1),len(z['pos'])); u1,f1=np.unique(o1,return_index=True); od=u1[np.argsort(f1)]; rk=np.full(len(z['pos']),0,np.int64); rk[od]=np.arange(len(od)); z['idx']=rk[o1]; o2=z['far'].astype(np.int32).copy(); SO.so_order(_I(o2),len(o2),len(z['pos'])); z['far']=rk[o2]; [z.__setitem__(q,z[q][od]) for q in ('pos','nor','uv','kind')]; p=z['pos']; e=float(np.abs(p).max())*1.0001; h,w=z['img'].shape[:2]; q=np.zeros(len(p),np.dtype([('p','<i2',3),('g','<u2'),('n','i1',3),('k','u1'),('u','<u2',2)])); q['p']=np.round(p/e*2047)*16; q['g']=b+i; q['n']=np.round(z['nor']*31)*4; q['k']=z['kind']; q['u'][:,0]=np.minimum(8191,np.round((x+z['uv'][:,0]*w)/P*8192))*8; q['u'][:,1]=np.minimum(8191,np.round((y+z['uv'][:,1]*h)/P*8192))*8

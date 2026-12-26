@@ -8,7 +8,7 @@ export const KUSY: Base[] = [
   X('sasek', 'hlava', 'Šašková čepice', 0, 'Každý patnáctý mrtvý vybuchne jako ohňostroj.', F('sasek')),
   X('kohout', 'hlava', 'Kohoutí hlava', 1, 'Každých 12 s zakokrhá a všichni blízko na 1,5 s ztuhnou.', F('kohout')),
   X('houba', 'hlava', 'Houbový klobouk', 2, 'Když se složíš, vyrostou kolem tebe tři houby. Za chvíli prasknou a otráví, kdo stojí blízko.', F('houba')),
-  X('maska', 'hlava', 'Železná maska', 4, 'Rány bolí o 12 % míň a žádná ti nevezme víc než dva kusy těla.', { ...F('maska'), add: { armor: 0.12 } }),
+  X('zelezna', 'hlava', 'Železná maska', 4, 'Rány bolí o 12 % míň a žádná ti nevezme víc než dva kusy těla.', { ...F('zelezna'), add: { armor: 0.12 } }),
   X('sud', 'trup', 'Sud piva', 0, 'Když tě zraní, vyšplíchne pivo a všichni blízko se 2 s motají.', F('sud')),
   X('kozich', 'trup', 'Medvědí kožich', 1, 'Kusy těla vydrží o 40 % víc, ale běháš o 5 % pomaleji.', { add: { tough: 0.4, speed: -0.05 } }),
   X('kamna', 'trup', 'Kamna na zádech', 2, 'Každých 7 s kolem tebe vyšlehne kruh ohně.', { words: { salamandr: 1 } }),

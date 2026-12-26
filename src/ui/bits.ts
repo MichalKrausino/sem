@@ -1,22 +1,22 @@
 // Pieces that all screens of the workshop share.
 import { MATS, MI, RAR, REGIONS, type Rar } from '../sim/defs.js';
-import { BASES, SETS, power, type Item } from '../sim/items.js';
+import { BASES, REG_SET, SETS, power, type Item } from '../sim/items.js';
 import { can, type Cost, type Save } from '../meta/meta.js';
 import type { Portraits } from '../gfx/portrait.js';
 import { h, ico, num, tap } from './dom.js';
 import { thing } from './pics.js';
-import { wants } from '../sim/styly.js';
+import { wants } from '../sim/sady.js';
 
 /** Style he goes after: things that belong to it carry a star. */
 let way = ''; export const follow = (id: string): void => { way = id; }, wanted = (k: string): boolean => !!way && wants(way, k);
-/** Sign of a set: planets have their letter, legends a picture. */
-export const sign = (id: string): Node => { const S = SETS[id]; return S.myth ? ico('s_' + id) : h('i', '', S.sign + '\ufe0e'); };
+/** Sign of a set: who he becomes in it. */
+export const sign = (id: string): Node => ico('s_' + id);
 export const hex = (c: number): string => '#' + c.toString(16).padStart(6, '0');
 /** Medallion of a planet: the sign, struck in its metal. */
-export function coin(r: number, o: { on?: boolean; off?: boolean; f?: () => void; label?: string } = {}): HTMLElement { const R = REGIONS[r], S = SETS[Object.keys(SETS)[r]], e = h(o.f ? 'button' : 'span', `mince p${r}` + (o.on ? ' ma' : '') + (o.off ? ' zamc' : '')); e.style.setProperty('--k', hex(S.c)); e.append(h('i', '', S.sign + '\ufe0e')); if (o.off) e.append(ico('zamek')); if (o.f) { (e as HTMLButtonElement).type = 'button'; e.setAttribute('aria-label', o.label ?? R?.n ?? S.n); e.setAttribute('aria-pressed', String(!!o.on)); tap(e, o.f); } return e; }
+export function coin(r: number, o: { on?: boolean; off?: boolean; f?: () => void; label?: string } = {}): HTMLElement { const R = REGIONS[r], S = SETS[REG_SET[r]], e = h(o.f ? 'button' : 'span', `mince p${r}` + (o.on ? ' ma' : '') + (o.off ? ' zamc' : '')); e.style.setProperty('--k', hex(S.c)); e.append(h('i', '', S.sign + '\ufe0e')); if (o.off) e.append(ico('zamek')); if (o.f) { (e as HTMLButtonElement).type = 'button'; e.setAttribute('aria-label', o.label ?? R?.n ?? S.n); e.setAttribute('aria-pressed', String(!!o.on)); tap(e, o.f); } return e; }
 /** Square with a picture of a thing; the frame and the number of points below tell its rarity. */
 export function tile(P: Portraits, k: string, r: number, o: { lv?: number; on?: boolean; worn?: boolean; fresh?: boolean; f?: () => void; label?: string; ghost?: boolean } = {}): HTMLElement {
-  const e = h(o.f ? 'button' : 'span', `dl r${r}` + (o.on ? ' ma' : '') + (o.ghost ? ' stin' : '')), im = h('img', ''); im.src = thing(P, k, r); im.alt = ''; e.append(im); const b = BASES[k]; if (b.slot === 'sem' && b.abil) e.append(h('span', 'ab', ico(b.abil))); if (o.lv) e.append(h('b', 'lv', String(o.lv))); e.append(h('span', 'body', ...Array.from({ length: r + 1 }, () => h('i', '')))); if (way && !o.ghost && wants(way, k)) e.append(h('span', 'sty', ico('znacka'))); if (o.worn) e.append(h('span', 'nos', ico('hotovo'))); if (o.fresh) e.append(h('span', 'nove')); if (o.f) { (e as HTMLButtonElement).type = 'button'; e.setAttribute('aria-label', o.label ?? `${b.n}, ${RAR[r]}`); if (o.on !== undefined) e.setAttribute('aria-pressed', String(o.on)); tap(e, o.f); } return e;
+  const e = h(o.f ? 'button' : 'span', `dl r${r}` + (o.on ? ' ma' : '') + (o.ghost ? ' stin' : '')), im = h('img', ''); im.src = thing(P, k, r); im.alt = ''; e.append(im); const b = BASES[k]; if ((b.slot === 'sem' || b.slot === 'srdce') && b.abil) e.append(h('span', 'ab', ico(b.abil))); if (o.lv) e.append(h('b', 'lv', String(o.lv))); e.append(h('span', 'body', ...Array.from({ length: r + 1 }, () => h('i', '')))); if (way && !o.ghost && wants(way, k)) e.append(h('span', 'sty', ico('znacka'))); if (o.worn) e.append(h('span', 'nos', ico('hotovo'))); if (o.fresh) e.append(h('span', 'nove')); if (o.f) { (e as HTMLButtonElement).type = 'button'; e.setAttribute('aria-label', o.label ?? `${b.n}, ${RAR[r]}`); if (o.on !== undefined) e.setAttribute('aria-pressed', String(o.on)); tap(e, o.f); } return e;
 }
 export const rarity = (r: Rar, t: string = RAR[r]): HTMLElement => h('span', `rar r${r}`, h('i', ''), t);
 /** What it costs; what is missing is red and says how much he has. */
