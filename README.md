@@ -13,6 +13,7 @@ Na iPhonu otevři adresu v Safari, klepni na Sdílet a vyber Přidat na plochu. 
 - **Dvě schopnosti** vedle rozpadu dává šém a srdce, které máš na sobě.
 - **Tělo je život.** Každá rána urazí kus. Bez kusů zbude jen šém a další rána ho zničí.
 - Co sebereš, to ti zůstane, i když padneš.
+- V Inventáři a na stránce stylu golema otočíš tažením.
 
 Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tlačítko přenos k myši, Q a E schopnosti, Esc pauza a zpět.
 
@@ -45,6 +46,7 @@ Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydán
 | `node test/nahoda.mjs 200 1` | náhodná výbava, znaky, slova a výpravy: nic nesmí spadnout ani uváznout |
 | `node test/ui.mjs test/cela.mjs` | totéž i s obrazem, zvukem a ukazateli |
 | `node test/ui.mjs test/opice.mjs` | náhodné klepání po dílně |
+| `node test/ui.mjs test/dotyk.mjs` | prsty: každé tlačítko pěti způsoby klepnutí, posouvání seznamů, držení a oba palce v boji (`CO=ruce` jen skutečné dotyky, `PART=0/3` třetina obrazovek) |
 | `node test/ui.mjs test/mira.mjs` | malá tlačítka, uříznutá slova a překryvy na čtyřech velikostech telefonu |
 | `node test/hudba.mjs vse "0,1,2,3" 8` | písně jako WAV |
 | `node test/aktualizace.mjs` | chod bez internetu a velikost aktualizace |

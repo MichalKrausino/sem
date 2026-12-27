@@ -5,6 +5,7 @@ import { CNT, ROMAN } from '../sim/sady.js';
 import { DRUHY, ZNAKY } from '../sim/znaky.js';
 import { can, carve, carved, deed, lift, liftCost, locked, melt, newSigns, nextUp, promote, rarCost, reCost, reforge, scrap, wearing, worn, znakOpen, znakRoom, znakUsed, type Cost } from '../meta/meta.js';
 import { btn, h, ico, num, tap } from './dom.js';
+import { hold as keep } from './dotyk.js';
 import { lacking, price } from './bits.js';
 import { sheet, type Base } from './base.js';
 
@@ -37,4 +38,4 @@ export function stats(B: Base): HTMLElement {
   const D = w.load.deg ?? {}, sets = Object.keys(w.load.sets).filter(k => D[k + 2]); return sheet(B, 'uprava', h('h2', '', `Síla ${num(totalPower(worn(s)))}`), h('dl', 'cisla2', ...L.map(([a, b]) => h('div', '', h('dt', '', a), h('dd', '', b)))), sets.length ? h('p', 'pozn', 'Působí styly: ' + sets.map(k => `${SETS[k].cls} (${CNT.filter(n => D[k + n]).map(n => `${n === 5 ? '5 kusů' : `${n} kusy`} ze sady ${ROMAN[D[k + n]]}`).join(', ')})`).join('; ') + '.') : null, btn('b hl1', () => B.sheet(null), 'Hotovo'));
 }
 /** Holding the button keeps going. */
-export function hold(b: HTMLElement): void { let t = 0, n = 0; const stop = (): void => { clearTimeout(t); n = 0; }; const again = (): void => { const e = document.querySelector<HTMLElement>('.akce .cn'); if (!e || e.classList.contains('nejde') || document.querySelector('.over')) { stop(); return; } e.click(); t = window.setTimeout(again, Math.max(70, 190 - n++ * 12)); }; b.addEventListener('pointerdown', () => { t = window.setTimeout(again, 420); addEventListener('pointerup', stop, { once: true }); addEventListener('pointercancel', stop, { once: true }); }); }
+export const hold = (b: HTMLElement): void => keep(b, () => { const e = document.querySelector<HTMLElement>('.akce .cn'); if (!e || e.classList.contains('nejde') || document.querySelector('.over')) return false; e.click(); return true; });

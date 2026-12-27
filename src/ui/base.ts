@@ -9,6 +9,7 @@ import { sound } from '../audio/audio.js';
 import type { Druh } from '../sim/znaky.js';
 import { follow } from './bits.js';
 import { btn, h, ico, tap } from './dom.js';
+import { beside } from './dotyk.js';
 import { missions } from './mise.js';
 import { forge } from './vyroba.js';
 import { gear } from './inventar.js';
@@ -43,4 +44,4 @@ export class Base {
 /** Panel on the right: a row to choose from, the thing itself, and what can be done with it. */
 export function desk(strip: HTMLElement | null, body: (Node | null)[], acts: (Node | null)[], k = ''): HTMLElement { const b = h('div', 'telo2 rol', ...body); b.dataset.k = 'telo' + k; return h('section', 'pult', strip, b, acts.some(Boolean) ? h('div', 'akce', ...acts) : null); }
 /** A sheet over the screen with a way back. */
-export function sheet(B: Base, cls: string, ...k: (Node | null)[]): HTMLElement { const e = h('div', 'over list', h('div', 'papir ' + cls, ...k)); e.setAttribute('role', 'dialog'); e.addEventListener('click', ev => { if (ev.target === e) B.sheet(null); }); return e; }
+export function sheet(B: Base, cls: string, ...k: (Node | null)[]): HTMLElement { const e = h('div', 'over list', h('div', 'papir ' + cls, ...k)); e.setAttribute('role', 'dialog'); beside(e, () => B.sheet(null)); return e; }

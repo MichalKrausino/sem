@@ -8,7 +8,7 @@
 .pas { padding-top: 14px; } .pult .telo2 { padding: 13px 20px 14px; } .akce { padding: 8px 15px 15px; } .kodex .hlava2 { padding: 9px 20px 4px 10px; } .listy { padding: 5px 7px 0; } .vedle > .kat { padding: 8px 0 8px 7px; } .kn2, .zkarty { padding-bottom: 18px; }
 
 /* plates */
-.b { background: url(r_ocel.webp) center / 100% 100%; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); border-image: url(r_vedlejsi.webp) 34 / 12px stretch; transition: transform 90ms, filter .15s; } .b.hl1 { background: url(r_zar.webp) center / 100% 100%; border-image-source: url(r_hlavni.webp); text-shadow: 0 1px 0 #ffc48a80; } .b:active { filter: brightness(1.18); }
+.b { background: url(r_ocel.webp) center / 100% 100%; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); border-image: url(r_vedlejsi.webp) 34 / 12px stretch; transition: transform 90ms, filter .15s; } .b.hl1 { background: url(r_zar.webp) center / 100% 100%; border-image-source: url(r_hlavni.webp); text-shadow: 0 1px 0 #ffc48a80; } .b.dotek { filter: brightness(1.18); }
 .b.tichy { border-image: none; background: #ffffff17; } .b.nejde { background: url(r_ocel.webp) center / 100% 100%; } .b.zlo { background: #5a211c; } .b.zar { background: url(r_zar.webp) center / 100% 100%; border-image-source: url(r_hlavni.webp); }
 
 /* one thing in its slot */

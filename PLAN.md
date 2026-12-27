@@ -67,6 +67,11 @@ Základna: Pec, Kovadlina, Skriptorium, Hliniště, Permoníci, Orloj a další.
 Páni: Praha Smrtka z orloje · Kutná Hora Kostěný lustr · Krkonoše Krakonoš · Cínovec Cínový generál · Jedová hora Rtuťový dvojník · Březové Hory Požírač · Jílové Zlatý lev · Hranická propast bez konce, pán v každém pátém patře.
 Model (zručný hráč): 2. kraj asi za 20 minut, 3. za 1 až 5 h, 7. za 12 až 20 h, první Legendary za 3 až 5 h, první Mastery za 12 až 14 h, celá výbava Mastery za 29 až 43 h.
 
+## Dotyk (stížnost 27. 12.: na mobilu se muselo klepat několikrát)
+iPhone neudělá z dotyku klik, když mu někdo odmítne pohyb prstu (stačí pixel), když na skle leží druhý prst nebo když se tlačítko mezitím překreslí. Proto tlačítka dotyk vyhodnocují sama v `src/ui/dotyk.ts` a na klik čekají jen myš, klávesnice a čtečka.
+Pravidla: stisk se rozsvítí hned (třída `dotek`, žádné `:active`), zvednutí prstu akci udělá. Snese posun 18 bodů a dopad 14 bodů vedle. V seznamu delší tah posouvá. Delší tah než 36 bodů není klepnutí nikde. Rychlé druhé klepnutí na něco, co se pod prstem teprve objevilo, neplatí. Palec, který jen leží, nic nespustí.
+Nové tlačítko dělej přes `btn` nebo `tap`, zavření klepnutím vedle přes `beside`, opakování držením přes `hold`. Nikdy `preventDefault` na `touchmove` nad rozhraním; co se má dát posouvat, musí být `.rol` nebo ve výčtu v `style.css`.
+
 ## Hudba
 Každý kraj má píseň a čtyři hladiny podle divokosti boje (`src/audio/pisne.ts`, `hudba.ts`), páni mají vlastní. Vzorky nástrojů v `assets/kapela.m4a` (vyrábí `music/nastroje.py`).
 
