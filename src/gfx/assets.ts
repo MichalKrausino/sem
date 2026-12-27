@@ -24,6 +24,8 @@ export class Assets {
   /** Whether it can be drawn now. If not, it is sent for. */
   ready(n: string): boolean { const q = this.robe.get(n); if (!q) return true; q.used = ++this.clock; if (q.slot >= 0) return true; this.dress([n]); return false; }
   dress(L: string[]): void { for (const n of L) { const q = this.robe.get(n); if (!q || q.slot >= 0 || q.wait) continue; q.wait = true; q.used = ++this.clock; void this.bundle(q.f).then(async b => { const k = b.at[n]; this.fit(n, q, b, k, await createImageBitmap(new Blob([b.pics[k]], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })); }).catch(() => {}).then(() => { setTimeout(() => { q.wait = false; }, q.slot >= 0 ? 0 : 4000); }); } }
+  /** Brings files of the wardrobe closer before somebody asks for them. */
+  ahead(L: string[]): void { for (const f of L) void this.bundle(f).catch(() => {}); }
   /** One file of the wardrobe; the last few stay at hand. */
   private bundle(f: string): Promise<Bundle> {
     let p = this.bundles.get(f); if (p) { this.bundles.delete(f); this.bundles.set(f, p); return p; } p = (async (): Promise<Bundle> => {

@@ -16,7 +16,7 @@ const SEMC: Record<string, number> = { hlina: 0xff9a4a, kruh: 0x9fb4ff, zvon: 0x
 export const semColor = (id: string): number => SEMC[id] ?? 0xff9a4a;
 const PLACE = ['hlava', 'trup', 'pesti', 'nohy', 'srdce'], mix = (a: number, b: number, k: number): number => [16, 8, 0].reduce((o, s) => o | (Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s), 0);
 /** Puts a thing into a picture on the page. The five pieces of a set share one strip. */
-export function show(im: HTMLImageElement, P: Portraits, k: string, r: number): void { const b = BASES[k], q = b?.set ? `sada-${b.set}${b.t}` : ''; if (q && P.A.pics.has(q)) { im.src = file(`o_${q}.webp`); im.style.objectFit = 'cover'; im.style.objectPosition = `${PLACE.indexOf(b.slot) * 25}% 0`; } else { im.src = thing(P, k, r); im.style.objectFit = im.style.objectPosition = ''; } }
+export function show(im: HTMLImageElement, P: Portraits, k: string, r: number): void { const b = BASES[k], q = b?.set ? `sada-${b.set}${b.t}` : ''; if (q && P.A.pics.has(q)) { im.src = file(`o_${q}.webp`); im.style.objectFit = 'cover'; im.style.aspectRatio = '1'; im.style.objectPosition = `${PLACE.indexOf(b.slot) * 25}% 0`; } else { im.src = thing(P, k, r); im.style.objectFit = im.style.objectPosition = im.style.aspectRatio = ''; } }
 export function thing(P: Portraits, k: string, r: number): string {
   const b = BASES[k]; if (!b) return ''; return P.take(`vec:${k}:${r}`, () => {
     const o: Bit[] = [], set = b.set ? SETS[b.set] : null, glow = set?.heart ?? b.heart ?? 0xff8a3c, crack = [0, 0.1, 0.28, 0.5, 0.8][r], clay = k.endsWith('_hlina'), put: Put = clay ? { tint: 0xb39a7e, glow: 0xff8a3c, crack: 0.35, rough: 0.9 } : { tint: 0xffffff, glow, crack, metal: 1, rough: 0.35 };

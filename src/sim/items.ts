@@ -57,8 +57,8 @@ const POOL: Record<SlotId, string[]> = { hlava: ['dmg', 'crit', 'critd', 'luck',
 export interface Item { id: number; k: string; r: Rar; lv: number; a: [string, number][]; n?: number }
 export const RMUL = [1, 1.25, 1.55, 1.9, 2.4], AN = [1, 2, 3, 4, 5];
 export const lvCap = (r: Rar): number => 10 * (r + 1);
-/** Better sets are made of better stuff; relics are as good as the work of a master. */
-export const grade = (k: string): number => TMUL[BASES[k].t ?? (k.startsWith('u_') ? 3 : 2)];
+/** Better sets are made of better stuff; relics are as good as the work of a master, plain clay is the worst. */
+export const grade = (k: string): number => (k.endsWith('_hlina') ? 0.8 : TMUL[BASES[k].t ?? (k.startsWith('u_') ? 3 : 2)]);
 export const power = (i: Item): number => Math.round((10 + 4 * i.lv) * RMUL[i.r] * grade(i.k));
 export const affVal = (i: Item, k: string, roll: number): number => { const A = AFF[k], v = lerp(A.lo, A.hi, roll) * (0.6 + 0.4 * RMUL[i.r]) * (1 + 0.028 * (i.lv - 1)); return A.flat ? Math.max(1, Math.round(v * 0.75)) : v; };
 export const affText = (i: Item, k: string, roll: number): [string, string] => { const A = AFF[k], v = affVal(i, k, roll); if (A.flat) return [`+${v}`, bodies(v)]; return [`${A.neg ? '−' : '+'}${v < 10 ? (Math.round(v * 10) / 10).toLocaleString('cs') : Math.round(v)}\u00a0%`, A.n]; };
