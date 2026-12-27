@@ -5,13 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from zaklad impor
 import cv2; from soch import _F, _I
 MEZI=D+'/mezi'; os.makedirs(MEZI,exist_ok=True)
 rd=lambda f: open(f,'rb').read()
-VER=open(D+'/verze.txt').read().strip()
-def key(s):
-    h=hashlib.sha1(VER.encode()); h.update(repr((s.name,s.N,s.tris,s.fine,s.nw,s.edge,s.dens,s.shade,s.lo,s.hi,s.ground,s.px,s.under)).encode())
-    for p in s.P: h.update(p.vec().tobytes()); h.update(np.array(p.q or [0],np.float32).tobytes())
-    for p in (s.lite or []): h.update(p.vec().tobytes()); h.update(np.array(p.q or [0],np.float32).tobytes())
-    if getattr(s,'back',None) is False: h.update(b'zada')
-    return h.hexdigest()[:16]
+from peceni_klic import VER, key
 def corners(p,f,lim=62):
     """Normals of corners: soft across gentle bends, hard over edges."""
     a,b,c=p[f[:,0]],p[f[:,1]],p[f[:,2]]; fn=np.cross(b-a,c-a); ar=np.linalg.norm(fn,axis=1); un=fn/np.maximum(ar,1e-12)[:,None]; n=len(f); V=f.ravel(); order=np.argsort(V,kind='stable'); st=np.searchsorted(V[order],np.arange(len(p)+1)); out=np.zeros((n*3,3),np.float32); cl=math.cos(lim*pi/180)
@@ -42,7 +36,7 @@ def bake(s,verbose=True):
     if getattr(s,'back',False): keep&=~(cr[:,2]/np.maximum(ar,1e-12)<-.45) # nor the back of a wall
     pl=getattr(s,'planar',False)
     if pl: keep&=cr[:,2]/np.maximum(ar,1e-12)>.35
-    lf=lf[keep]; area=float(ar[keep].sum()/2); side=math.sqrt(area*s.px**2/.62); lo,uv=unwrap(lp,lf,2.2/max(48,side)); uv=lp[lf][:,:,:2].astype(np.float32)/max(1.,float(np.abs(lp).max())*2)+.5 if pl else uv; ua=uv[:,1]-uv[:,0]; ub=uv[:,2]-uv[:,0]; uvA=abs(ua[:,0]*ub[:,1]-ua[:,1]*ub[:,0]).sum()/2; scale=s.px*math.sqrt(area/max(uvA,1e-9)); mn=uv.reshape(-1,2).min(0); mx=uv.reshape(-1,2).max(0); W,H=[max(16,int(math.ceil(v*scale/4+1)*4)) for v in (mx-mn)]
+    lf=lf[keep]; area=float(ar[keep].sum()/2); side=math.sqrt(area*s.px**2/.62); lo,uv=unwrap(lp,lf,2.2/max(48,side)); uv=lp[lf][:,:,:2].astype(np.float32)/max(1.,float(np.abs(lp).max())*2)+.5 if pl else uv; ua=uv[:,1]-uv[:,0]; ub=uv[:,2]-uv[:,0]; uvA=abs(ua[:,0]*ub[:,1]-ua[:,1]*ub[:,0]).sum()/2; scale=s.px*math.sqrt(area/max(uvA,1e-9)); mn=uv.reshape(-1,2).min(0); mx=uv.reshape(-1,2).max(0); scale=min(scale,492/max(mx-mn)) if s.skup=='zbroj' else scale; W,H=[max(16,int(math.ceil(v*scale/4+1)*4)) for v in (mx-mn)]
     U=(uv-mn)*scale+2.; U/=(W,H); data=U.astype(np.float32).ravel(); lo.data.uv_layers[0].data.foreach_set('uv',data); N=corners(lp,lf); m=bpy.data.materials.new('lo'); m.use_nodes=True; lo.data.materials.append(m); lo.data.shade_smooth()
     hi=dense(s,b); paint(hi,s); ext=.02*max(.5,float((p.max(0)-p.min(0)).max())**.7)+.006; a=bakeimg(lo,hi,W,H,s.spp,ext,'a'); hi['mat']=1.; hi.update_tag(); bpy.context.view_layer.update(); c=bakeimg(lo,hi,W//2,H//2,1,ext,'c'); c=cv2.resize(c,(W,H),interpolation=cv2.INTER_NEAREST); mask=(a[:,:,3]>.5); rgbx=srgb(a[:,:,:3]); em,sh=c[:,:,0],c[:,:,1]; al=np.where(em>.04,128+np.clip(em,0,1)*127,np.clip(sh,0,1)*127)
     img=np.concatenate([np.clip(rgbx*255+.5,0,255),al[:,:,None]],2).astype(np.uint8)

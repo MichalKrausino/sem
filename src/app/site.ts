@@ -7,6 +7,10 @@ export const canFull = !IOS && document.fullscreenEnabled === true;
 export const full = (): void => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
 let lock: { release(): Promise<void> } | null = null;
 export function awake(on: boolean): void { if (!on) { void lock?.release().catch(() => {}); lock = null; return; } if (lock || document.hidden) return; void nav.wakeLock?.request('screen').then(l => { lock = l; (l as unknown as EventTarget).addEventListener?.('release', () => { if (lock === l) lock = null; }); }).catch(() => {}); }
+/** Brings the clothes of these sets home one by one, so that they are at hand without the net as well. */
+const had = new Set<string>(); let run = false;
+export function stock(files: string[]): void { if (!nav.serviceWorker?.controller) return; const L = files.filter(f => !had.has(f)); for (const f of L) had.add(f); if (run || !L.length) return; run = true; void (async () => { for (const f of had) { if (done.has(f)) continue; await new Promise(ok => setTimeout(ok, 900)); try { const r = await fetch(f, { priority: 'low' } as RequestInit); await r.arrayBuffer(); done.add(f); } catch { had.delete(f); } } run = false; })(); }
+const done = new Set<string>();
 let ready = false, reg: ServiceWorkerRegistration | null = null, asked = 0;
 /** A new version waits: take it as soon as nothing is being played. */
 export function renew(idle: boolean): void { if (ready && idle) { ready = false; location.reload(); } }

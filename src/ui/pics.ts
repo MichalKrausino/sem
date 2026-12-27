@@ -1,9 +1,10 @@
 // Small pictures of things, taken from their real shapes.
 import { FOES, MATS, MI, REGIONS, type Mission } from '../sim/defs.js';
+import { file } from '../core/soubor.js';
 import { BASES, SETS } from '../sim/items.js';
 import type { Foe } from '../sim/foes.js';
 import type { World } from '../sim/world.js';
-import { meshOf } from '../gfx/skins.js';
+import { meshOf, tail } from '../gfx/skins.js';
 import { mk, rx, ry, rz, sc, tr, type Mx, type Put } from '../gfx/batch.js';
 import type { Bit, Portraits } from '../gfx/portrait.js';
 import { Pen, drawFoe } from '../gfx/rigs.js';
@@ -13,13 +14,16 @@ const RIM: [number, number, number][] = [[0.34, 0.4, 0.55], [0.18, 0.5, 1.1], [0
 /** Scrolls differ by the colour of what they do. */
 const SEMC: Record<string, number> = { hlina: 0xff9a4a, kruh: 0x9fb4ff, zvon: 0xffd070, dopad: 0xff7a3c, vyhen: 0xff6a20, vir: 0xc08cff, zaval: 0xb8a890, permonici: 0x7fd0ff, emet: 0xffe08a, zrcadlo: 0xd8b8ff, prach: 0xe0c49a, magnet: 0x7fb0ff, koreny: 0x8ad860, vez: 0xc8ccd8, trny: 0xb0d060, pramen: 0x4fe6c8, ohnivak: 0xff7a30, konec: 0x9dff4a };
 export const semColor = (id: string): number => SEMC[id] ?? 0xff9a4a;
+const PLACE = ['hlava', 'trup', 'pesti', 'nohy', 'srdce'], mix = (a: number, b: number, k: number): number => [16, 8, 0].reduce((o, s) => o | (Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s), 0);
+/** Puts a thing into a picture on the page. The five pieces of a set share one strip. */
+export function show(im: HTMLImageElement, P: Portraits, k: string, r: number): void { const b = BASES[k], q = b?.set ? `sada-${b.set}${b.t}` : ''; if (q && P.A.pics.has(q)) { im.src = file(`o_${q}.webp`); im.style.objectFit = 'cover'; im.style.objectPosition = `${PLACE.indexOf(b.slot) * 25}% 0`; } else { im.src = thing(P, k, r); im.style.objectFit = im.style.objectPosition = ''; } }
 export function thing(P: Portraits, k: string, r: number): string {
   const b = BASES[k]; if (!b) return ''; return P.take(`vec:${k}:${r}`, () => {
     const o: Bit[] = [], set = b.set ? SETS[b.set] : null, glow = set?.heart ?? b.heart ?? 0xff8a3c, crack = [0, 0.1, 0.28, 0.5, 0.8][r], clay = k.endsWith('_hlina'), put: Put = clay ? { tint: 0xb39a7e, glow: 0xff8a3c, crack: 0.35, rough: 0.9 } : { tint: 0xffffff, glow, crack, metal: 1, rough: 0.35 };
     if (b.slot === 'sem') { const m = mk(); ry(m, 0.5); rz(m, -0.5); o.push({ k: 'sem', m, o: { glow: semColor(b.abil ?? 'hlina') } }); return o; }
-    if (b.slot === 'srdce') { const m = mk(); ry(m, 0.4); const s = mk(); ry(s, 0.4); sc(s, 0.62); o.push({ k: 'srdce_ram', m, o: { tint: clay ? 0x8a6a4c : set?.c ?? 0xb8864a, metal: clay ? 0 : 1, own: true, rough: 0.35 } }, { k: 'srdce', m: s, o: { glow } }); return o; }
+    if (b.slot === 'srdce') { const m = mk(); ry(m, 0.4); const s = mk(); ry(s, 0.4); sc(s, 0.62); const t = b.t ?? 2, c = set?.c ?? 0xb8864a; o.push({ k: 'srdce_ram' + tail(t), m, o: { tint: clay ? 0x8a6a4c : t === 1 ? mix(0xd8ccb8, c, 0.25) : t === 3 ? mix(c, 0xffe6b0, 0.4) : t === 4 ? mix(c, 0xffffff, 0.55) : c, metal: clay ? 0 : 1, own: true, rough: 0.35 } }, { k: 'srdce', m: s, o: { glow } }); return o; }
     if (b.slot === 'druh') return figure(P, LOOK[b.pal ?? 'kocour'].k, LOOK[b.pal ?? 'kocour'].o); if (b.slot === 'pojivo') return bowl(k); if (b.set === 'zrcadlo' || b.mesh === 'hlava_maska') Object.assign(put, { own: true, rough: 0.07 });
-    const m = mk(); if (b.slot === 'hlava') ry(m, -0.42); else if (b.slot === 'trup') ry(m, -0.35); else if (b.slot === 'pesti') { rz(m, 0.12); ry(m, -0.75); rx(m, -0.72); } else ry(m, -0.95); o.push({ k: meshOf(k), m, o: put }); if (b.slot === 'trup') { const h = mk(m[3], m[7], m[11]); ry(h, -0.35); tr(h, 0, 0.1, 0.19); sc(h, 0.26); o.push({ k: 'srdce', m: h, o: { glow } }); } return o;
+    const m = mk(); if (b.slot === 'hlava') ry(m, -0.42); else if (b.slot === 'trup') ry(m, -0.35); else if (b.slot === 'pesti') { rz(m, 0.12); ry(m, -0.75); rx(m, -0.72); } else ry(m, -0.95); o.push({ k: meshOf(k), m, o: put }); if (b.slot === 'trup') { const h = mk(m[3], m[7], m[11]); ry(h, -0.35); tr(h, 0, 0.1, 0.19); sc(h, 0.26); o.push({ k: 'srdce', m: h, o: { glow } }); /* armour of the body comes with its shoulders */ if (b.set) for (const e of [-1, 1]) { const q = mk(); ry(q, -0.35); tr(q, e * 0.4, 0.27, 0); sc(q, e * 0.88, 0.88, 0.88); o.push({ k: `rameno_${b.set}${tail(b.t)}`, m: q, o: put }); } } return o;
   }, RIM[r] ?? RIM[0]);
 }
 /** A bowl with what holds the pieces together. */

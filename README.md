@@ -18,7 +18,7 @@ Na počítači: W A S D pohyb, mezerník nebo klik rozpad, Shift nebo pravé tla
 
 ## Co ve hře je
 
-7 krajů a bezedná Hranická propast, 5 druhů výprav, lov na pány krajů a denní výprava. **40 sad, 40 stylů hraní**: nekromant, štítonoš, zloděj, mág, stavitel děl, pán krys, upír, bard, druid, drak a další. K tomu 25 kusů, které se hodí ke každému stylu, 16 relikvií, 42 znaků (z toho 10 zákonů, které mění pravidla) a 90 slov do šému včetně 16 spojených. Pět stupňů vzácnosti: Common, Rare, Epic, Legendary, Mastery. Všechno, co může padnout, je vidět předem i se šancí.
+7 krajů a bezedná Hranická propast, 5 druhů výprav, lov na pány krajů a denní výprava. **40 stylů hraní a pro každý čtyři sady**, dohromady 160 sad a 800 kusů: nekromant, štítonoš, zloděj, mág, stavitel děl, pán krys, upír, bard, druid, drak a další. Každý styl jde hrát od začátku v prosté sadě, pak přijde cechovní, mistrovská a bájná. Každá je silnější, vypadá jinak a umí něco navíc. Starší kus jde překovat do lepší sady a nechá si vzácnost i úroveň. K tomu 25 kusů, které se hodí ke každému stylu, 16 relikvií, 42 znaků (z toho 10 zákonů, které mění pravidla) a 90 slov do šému včetně 16 spojených. Pět stupňů vzácnosti: Common, Rare, Epic, Legendary, Mastery. Všechno, co může padnout, je vidět předem i se šancí.
 
 ## Z čeho je hra složená
 
@@ -39,7 +39,7 @@ Sestavení: `sh tools/build.sh`, celá stránka: `python3 tools/site.py`, vydán
 | --- | --- |
 | `node test/hraj.mjs solid tezba 3 1 8` | robot odehraje osm výprav |
 | `node test/sila.mjs 10 745 solid tezba 8 12` | kolik výprav vyhraje s danou silou v dané hodině |
-| `node test/sady.mjs sady 6 8 1` | všech čtyřicet stylů za stejných podmínek |
+| `node test/sady.mjs sady 6 8 1` | všech čtyřicet stylů za stejných podmínek (`T=1` až `4` vybere sadu) |
 | `node test/ekonomika.mjs 40 1` | jak rychle roste výbava během čtyřiceti hodin hraní |
 | `node test/jeskyne.mjs` | jestli se dá v každé síni všude dojít |
 | `node test/nahoda.mjs 200 1` | náhodná výbava, znaky, slova a výpravy: nic nesmí spadnout ani uváznout |

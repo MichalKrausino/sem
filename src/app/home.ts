@@ -17,14 +17,14 @@ export class Home {
   /** Levels turned into how the stations look. */
   static look(s: Save): Record<string, number> { const o: Record<string, number> = {}; for (const k in PART) { const l = k === 'hliniste' ? CLAYS.reduce((a, c) => a + lvl(s, c.id), 0) / 5 : lvl(s, k); o[k] = l <= 0 ? 0 : l < 3 ? 1 : l < 6 ? 2 : 3; } return o; }
   open(s: Save): void { this.set(Home.look(s), pack(s), Home.plates(s)); }
-  /** Tries a set on, only to see himself in it. */
+  /** Tries a set on, only to see himself in it: `mars3`. */
   private trial = ''; wearing(s: Save, id: string): void { const L = pack(s), it = (q: string): [string, number] => [`${q}_${id}`, Math.max(1, s.found[`${q}_${id}`] ?? 0)]; L.look = { ...L.look, hlava: it('hlava'), trup: it('trup'), pesti: it('pesti'), nohy: it('nohy'), srdce: it('srdce') }; this.trial = id; this.set(Home.look(s), L, Home.plates(s)); }
   plain(s: Save): void { if (this.trial) { this.trial = ''; this.open(s); } }
   /** At home he is laid with what he has dug out most, so the body tells how far he got. */
   private static plates(s: Save): number[] { const M = s.mats.map((n, i) => [n, i]).filter(([n, i]) => n > 0 && i >= 3 && i <= 9).sort((a, b) => b[0] - a[0]).map(q => q[1]); return M.length > 1 ? [1, M[0], M[0], 1, M[1], M[0], 0, M[1]] : M.length ? [1, M[0], 0, 1, M[0], 0] : [0, 1, 0, 0, 1]; }
   /** Before the first step: he stands by the fire with the camera low. Who has not been down yet sees what he can become. */
   title(s: Save): void {
-    if (s.runs) this.open(s); else { const L = pack(s); L.look = { hlava: ['hlava_mars', 4], trup: ['trup_mars', 4], pesti: ['pesti_mars', 4], nohy: ['nohy_mars', 4], srdce: ['srdce_mars', 3] }; L.add = { ...L.add, cap: 14 }; this.set({ pec: 3, kovadlina: 3, orloj: 3, skriptorium: 3, alembik: 3, permonici: 2, hliniste: 2 }, L, [1, 3, 3, 1, 3, 3, 3, 1]); }
+    if (s.runs) this.open(s); else { const L = pack(s); L.look = { hlava: ['hlava_mars4', 4], trup: ['trup_mars4', 4], pesti: ['pesti_mars4', 4], nohy: ['nohy_mars4', 4], srdce: ['srdce_mars4', 3] }; L.add = { ...L.add, cap: 14 }; this.set({ pec: 3, kovadlina: 3, orloj: 3, skriptorium: 3, alembik: 3, permonici: 2, hliniste: 2 }, L, [1, 3, 3, 1, 3, 3, 3, 1]); }
     this.go('titul'); this.jump();
   }
   private set(home: Record<string, number>, L: Load, plates: number[]): void {

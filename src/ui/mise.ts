@@ -1,9 +1,10 @@
 // Where to go tonight: region, hour of the clock, and what every mission can give.
 import { MATS, MI, MISSIONS, MODS, REGIONS, type MisKind, type Mission } from '../sim/defs.js';
-import { BASES, SETS, SLOTN, dropTable, fairPower, gemChance, missionLuck, odds, totalPower } from '../sim/items.js';
+import { BASES, SADY, SETS, SLOTN, dropTable, fairPower, gemChance, missionLuck, odds, totalPower } from '../sim/items.js';
+import { ROMAN } from '../sim/sady.js';
 import { BASEH, HUNT, NREG, hourNeed, huntHour, abyss, abyssOpen, daily, hourName, hunt, huntReady, lootK, minutes, offers, swapOffers, swapsADay, swapsLeft, worn } from '../meta/meta.js';
 import { btn, cnt, h, ico, num, tap } from './dom.js';
-import { coin, hex, oddsBar, pct, purse, tile, wanted } from './bits.js';
+import { coin, oddsBar, pct, purse, tile, wanted } from './bits.js';
 import { sheet, type Base } from './base.js';
 import { emblem } from './pics.js';
 
@@ -19,14 +20,14 @@ export function missions(B: Base): HTMLElement[] {
   const head = h('header', 'hl2', regs, purse(P, s, [MI[G.metal], MI.granat, ...(s.mats[MI.vltavin] || s.hour > 3 ? [MI.vltavin] : []), ...(s.mats[MI.lapis] ? [MI.lapis] : [])]));
   const hour = h('div', 'hodina', h('h1', '', G.n), minus, h('b', '', hourName(h0), h0 > 1 ? h('small', '', `kořist +${Math.round(12 * (h0 - 1))}\u00a0%`) : null), plus, h('i', 'mez'), swapsADay(s.up.orloj ?? 0) ? btn('b tichy jine', () => { if (swapOffers(s, i, day, R)) { B.c.save(); B.draw(); } else B.say('Dnes už orloj jiné výpravy neukáže'); }, ico('kostky'), h('span', 'slo', 'Jiné '), `(${Math.max(0, swapsLeft(s, day))})`) : null, h('span', 'sil', h('span', 'slo', 'Tvoje '), 'síla ', h('b', '', num(pow))));
   const card = (m: Mission, o: { n?: string; lock?: string; day?: string; cls?: string } = {}): HTMLElement => {
-    const z = risk(pow, m), T = dropTable(m).sort((a, b) => +wanted(b.k) - +wanted(a.k)), deep = m.kind === 'propast', e = h('button', 'vyprava ' + (o.cls ?? '') + (o.lock ? ' ceka' : ''), h('span', 'vn', ico(o.day ? 'den' : KIND[m.kind]), h('b', '', o.n ?? MISSIONS[m.kind].n)), h('span', 'vk', deep ? (s.deep ? `Nejhloub ${s.deep}.\u00a0patro` : 'Dno nikdo neviděl') : `${cnt(m.floors, 'patro', 'patra', 'pater')}, ${minutes(s, m)}\u00a0min`), o.lock ? h('span', 'riz cek', o.lock) : h('span', `riz z${z}`, RISK[z]), h('span', 'mody', ...m.mods.map(k => h('span', MODS[k].good ? 'dob' : '', ico(k), MODS[k].n))), pic(P, m), h('span', 'sety', ...lines(m).map(k => { const q = h('span', k === s.styl ? 'ma' : '', ico('s_' + k), SETS[k].cls); q.style.setProperty('--k', hex(SETS[k].c)); return q; })), h('span', 'kor2', ...T.slice(0, 3).map(c => h('span', '', tile(P, c.k, 0), h('b', '', pct(c.p))))));
+    const z = risk(pow, m), T = dropTable(m).sort((a, b) => +wanted(b.k) - +wanted(a.k)), deep = m.kind === 'propast', e = h('button', 'vyprava ' + (o.cls ?? '') + (o.lock ? ' ceka' : ''), h('span', 'vn', ico(o.day ? 'den' : KIND[m.kind]), h('b', '', o.n ?? MISSIONS[m.kind].n)), h('span', 'vk', deep ? (s.deep ? `Nejhloub ${s.deep}.\u00a0patro` : 'Dno nikdo neviděl') : `${cnt(m.floors, 'patro', 'patra', 'pater')}, ${minutes(s, m)}\u00a0min`), o.lock ? h('span', 'riz cek', o.lock) : h('span', `riz z${z}`, RISK[z]), h('span', 'mody', ...m.mods.map(k => h('span', MODS[k].good ? 'dob' : '', ico(k), MODS[k].n))), pic(P, m), h('span', 'sety', ...lines(m).map(k => { const { S, t } = SADY[k]; return h('span', S.id === s.styl ? 'ma' : '', h('i', 'rm t' + t, ROMAN[t]), S.cls); })), h('span', 'kor2', ...T.slice(0, 3).map(c => h('span', '', tile(P, c.k, 0), h('b', '', pct(c.p))))));
     e.type = 'button'; tap(e, () => B.sheet(detail(B, m, o))); return e;
   };
   const row = h('div', 'vypravy rol', ...L.map(m => card(m)), card(hunt(s, i), { n: 'Lov', cls: 'lov', lock: huntReady(s, i) ? undefined : s.done[i] < HUNT ? `Ještě ${cnt(HUNT - s.done[i], 'výprava', 'výpravy', 'výprav')}` : `Až v ${huntHour(s, i)}.\u00a0hodině` }), s.runs >= 3 ? card(D, { n: 'Denní', cls: 'den', day, lock: s.day === day ? 'Hotovo, zítra další' : undefined }) : null, s.wins >= 2 || s.deep ? card(abyss(s), { n: 'Propast', cls: 'prop', lock: abyssOpen(s) ? undefined : `Ještě ${cnt(Math.max(1, 2 - s.slain.filter(n => n > 0).length), 'pán', 'páni', 'pánů')}` }) : null); row.dataset.k = 'vypravy';
   return [head, hour, row];
 }
-/** Styles whose pieces drop here. */
-const lines = (m: Mission): string[] => [...new Set(dropTable(m).map(c => BASES[c.k].set ?? '').filter(k => SETS[k]))].slice(0, 2);
+/** Sets whose pieces drop here. */
+const lines = (m: Mission): string[] => [...new Set(dropTable(m).filter(c => BASES[c.k].set).map(c => `${BASES[c.k].set}${BASES[c.k].t}`))].slice(0, 2);
 const pic = (P: Base['c']['P'], m: Mission): HTMLElement => { const e = h('span', 'obr'); e.style.backgroundImage = `url(${emblem(P, m)})`; return e; };
 /** Everything about one mission before setting out. */
 function detail(B: Base, m: Mission, o: { n?: string; lock?: string; day?: string }): HTMLElement {

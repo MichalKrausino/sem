@@ -67,6 +67,15 @@ def mec(s): s.frame((0,0,-.35),rot(90,0,0)); M(s,(LEATHER,0x6a2a26),.004); s.cyl
 @model(1000,190,170,'spol',ground=0.)
 def delo_m(s):
     M(s,(METAL,0xb8863c),.008,.6); s.cyl((0,.42,-.28),(0,.52,.5),.15,.115,.02); s.cyl((0,.51,.42),(0,.525,.56),.14,.15,.02); s.sph((0,.41,-.34),.075); M(s,(METAL,0xe2b64e),.004); [s.tor((0,.42+.128*(z+.28),z),.155-.045*(z+.28),.018).rot(83,0,0) for z in (-.22,.02,.28)]; M(s,BLK,0,0); s.cyl((0,.523,.5),(0,.527,.58),.085,.085,.004); glow(s,1).group(0); s.sph((0,.57,-.2),.034); M(s,WOD,.01,.8); s.both(); s.prs((.17,.27,-.08),[(-.42,-.17),(-.36,-.02),(.14,.12),(.28,.08),(.24,-.1),(-.2,-.17)],.035,.012).rot(0,-90,0); s.both(False); s.box((0,.22,.06),.17,.035,.05,.01); s.both(); M(s,(WOOD,0x6a4426),.004); s.tor((.26,.21,.05),.18,.034).rot(0,0,90); [s.box((.26,.21,.05),.02,.17,.022,.005).rot(a,0,0) for a in (0,60,120)]; M(s,DRK,.003); s.tor((.26,.21,.05),.21,.012).rot(0,0,90); s.cyl((.22,.21,.05),(.31,.21,.05),.05,.045,.008); s.both(False)
+@model(1150,190,125,'spol',ground=0.)
+def kun_o(s):
+    # a horse of the herd: soot with fire in its mane
+    from tvorove import horse
+    k=1.22; horse(s,k,(FUR,0x4a3630),(0,0,0),(LEATHER,0x7a2a1c)); P=lambda x,y,z,r: (x*k,y*k,z*k,r*k)
+    M(s,(GLOW,0xff9a3a),.004,.2)
+    for i in range(6): # flames along the neck, blown back by the ride
+        t=i/5; y,z,w,d=1.26-.36*t,.43-.33*t,.036-.008*t,.03*(-1)**i; s.tub([P(0,y,z,w),P(d,y+.09,z-.1,w*.8),P(d*.4,y+.13,z-.26-.05*(i%2),.003)],3)
+    s.tub([P(0,.8,-.42,.05),P(0,.78,-.64,.05),P(.02,.66,-.84,.036),P(0,.62,-1.02,.004)],4)
 @model(360,150,170,'spol')
 def kolo_oz(s): gear(s,(METAL,0xe0b050),(0,0,0),.5,14,.05,0,90,0,.5); M(s,(METAL,0xb0763a),.004); s.cyl((0,-.07,0),(0,.07,0),.1,.1,.01)
 @model(900,190,150,'spol',ground=0.)

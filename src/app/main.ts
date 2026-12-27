@@ -21,7 +21,9 @@ import { EVENTS, MI, REGIONS } from '../sim/defs.js';
 import { ZNAKY } from '../sim/znaky.js';
 import { Home } from './home.js';
 import { load, store, type Save } from './save.js';
-import { APP, IOS, awake, canFull, full, renew, serve } from './site.js';
+import { APP, IOS, awake, canFull, full, renew, serve, stock } from './site.js';
+import { file } from '../core/soubor.js';
+import { BASES, SETS } from '../sim/items.js';
 
 type Mode = 'titul' | 'hra' | 'konec' | 'dilna';
 /** Height of the picture in metres: near, further, furthest. */
@@ -45,7 +47,9 @@ class App {
     const e = h('div', 'titul', h('h1', '', 'Šém'), h('p', '', old ? 'Golem čeká v dílně.' : 'Jsi golem složený z toho, co vytěžíš. Rozpadni se na kusy, slož se jinde a dones z podzemí, co uneseš.'), h('div', 'rd', btn('b hl1', () => { sound.unlock(); if (old) this.toBase(); else this.go(); }, old ? 'Do dílny' : 'Do podzemí'), btn('b tichy', () => this.settings(null), ico('nastaveni'), 'Nastavení'), canFull ? btn('b tichy', () => full(), 'Celá obrazovka') : null)); if (IOS && !APP) e.append(h('p', 'tip', 'Pro celou obrazovku: v Safari klepni na Sdílet a vyber Přidat na plochu.')); this.screen(e);
   }
   /** The workshop. */
-  toBase(t: 'mise' | 'vybava' | 'vyroba' = 'mise', keep = false): void { const glide = this.mode === 'titul'; this.screen(null); this.show(null); this.mode = 'dilna'; this.bot = null; sound.song('dilna'); sound.roll(0, 0); this.c.on = false; this.hud.el.hidden = true; awake(false); if (!keep) renew(true); /* from the title it is the same room: the camera just steps back */ if (!glide) this.home.leave(); this.home.open(this.s); this.w = this.home.w; this.base.el.hidden = false; this.base.show(t); if (!glide) this.home.jump(); this.last = 0; }
+  /** Clothes he owns, and the four sets of the style he goes after. */
+  private robes(): void { const s = this.s, L = new Set<string>(); for (const i of [...s.items].reverse()) { const b = BASES[i.k]; if (b.set) L.add(b.set + b.t); } if (SETS[s.styl]) for (const t of [1, 2, 3, 4]) L.add(s.styl + t); stock([...L].map(k => file(`s_${k}.bin`))); }
+  toBase(t: 'mise' | 'vybava' | 'vyroba' = 'mise', keep = false): void { const glide = this.mode === 'titul'; this.screen(null); this.show(null); this.mode = 'dilna'; this.robes(); this.bot = null; sound.song('dilna'); sound.roll(0, 0); this.c.on = false; this.hud.el.hidden = true; awake(false); if (!keep) renew(true); /* from the title it is the same room: the camera just steps back */ if (!glide) this.home.leave(); this.home.open(this.s); this.w = this.home.w; this.base.el.hidden = false; this.base.show(t); if (!glide) this.home.jump(); this.last = 0; }
   /** Down the shaft; a new region first needs its surfaces. */
   go(m?: Mission, day = ''): void { sound.unlock(); const r = m?.region ?? 0; if (this.v.ready(r)) { void this.v.enter(r); this.descend(m, day); return; } if (this.falling) return; this.falling = true; const e = h('div', 'over sestup', h('h2', '', REGIONS[r].n), h('p', 'sl', 'Golem slézá do hlubin.'), h('div', 'bar', h('i', ''))); this.show(e); this.v.enter(r).then(() => { this.falling = false; this.descend(m, day); }).catch(() => { this.falling = false; e.textContent = ''; e.append(h('h2', '', 'Kraj se nepodařilo načíst'), h('p', 'sl', 'Zkontroluj připojení a zkus to znovu.'), btn('b hl1', () => { this.show(null); this.go(m, day); }, 'Zkusit znovu'), btn('b tichy', () => this.show(null), 'Zpátky')); }); }
   private falling = false;

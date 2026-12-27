@@ -12,7 +12,7 @@ import { btn, h, ico, tap } from './dom.js';
 import { missions } from './mise.js';
 import { forge } from './vyroba.js';
 import { gear } from './inventar.js';
-import type { Role } from '../sim/sady.js';
+import type { Role, Tier } from '../sim/sady.js';
 import { works } from './dilna.js';
 import { book } from './kniha.js';
 import { reveal } from './odhaleni.js';
@@ -21,7 +21,7 @@ export interface Ctx { s: Save; P: Portraits; R: Rng; home: Home; play: (m: Miss
 const TABS: [Tab, string, string][] = [['mise', 'Výpravy', 'mise'], ['vyroba', 'Výroba', 'vyroba'], ['vybava', 'Inventář', 'batoh'], ['dilna', 'Dílna', 'zakladna'], ['kniha', 'Kniha', 'kniha']];
 export class Base {
   readonly el = h('div', 'zaklad'); private rail = h('nav', 'zebrik'); readonly main = h('main', 'plocha'); private tabs = new Map<Tab, HTMLElement>(); private over: HTMLElement | null = null; private note = h('div', 'vzkaz'); private nt = 0; tab: Tab = 'mise';
-  /* what is chosen on each screen */ sel = 0; /** its card is open */ open = false; bag: 'veci' | 'suroviny' = 'veci'; /** only things of this place, of this set */ only: SlotId | '' = ''; setf = ''; /** chosen for the furnace */ melt: Set<number> | null = null; make = ''; kind = 'sady'; /** page of a style, role in the list of styles */ style = ''; role: Role | '' = ''; view: 'vec' | 'znaky' = 'vec'; cat: Druh = 'pest'; page = 'ukoly'; private last: Element | null = null;
+  /* what is chosen on each screen */ sel = 0; /** its card is open */ open = false; bag: 'veci' | 'suroviny' = 'veci'; /** only things of this place, of this set */ only: SlotId | '' = ''; setf = ''; /** chosen for the furnace */ melt: Set<number> | null = null; make = ''; kind = 'sady'; /** page of a style, role in the list of styles */ style = ''; role: Role | '' = ''; /** which of its four sets is open; make a new piece, or forge an old one into it */ tier: Tier = 1; anew = false; view: 'vec' | 'znaky' = 'vec'; cat: Druh = 'pest'; page = 'ukoly'; private last: Element | null = null;
   constructor(readonly c: Ctx) {
     this.rail.setAttribute('aria-label', 'Dílna'); for (const [t, n, i] of TABS) { const b = h('button', '', ico(i), h('span', '', n), h('em', 'tecka')); b.type = 'button'; tap(b, () => { sound.ui('tuk'); this.show(t); }); this.tabs.set(t, b); this.rail.append(b); } const S = btn('nast', () => c.settings(), ico('nastaveni')); S.setAttribute('aria-label', 'Nastavení'); this.rail.append(S); this.note.setAttribute('role', 'status'); this.el.append(this.rail, this.main, this.note);
   }

@@ -1,19 +1,19 @@
 // Things the golem wears: pieces of sets, things of their own, binders, companions, relics, properties, strength, and what they add up to.
 import { Rng, clamp, lerp } from '../core/math.js';
 import { MI, MODS, RAR, REGIONS, type Mission, type Rar } from './defs.js';
-import { REG_MYTH, REG_SETS, SETS } from './sady.js';
+import { CNT, REG_SETS, SADY, SETS, TIERS, TMUL, TREG, type Cnt, type Eff, type Tier } from './sady.js';
 import { KUSY } from './kusy.js';
 import type { Load, Stats } from './world.js';
-export { REG_MYTH, REG_SET, REG_SETS, SETS, type Bonus, type SetDef } from './sady.js';
+export { REG_SET, REG_SETS, SADY, SETS, TIERS, TREG, type SetDef, type Tier } from './sady.js';
 
 export type SlotId = 'hlava' | 'trup' | 'pesti' | 'nohy' | 'srdce' | 'sem' | 'pojivo' | 'druh';
 export const SLOTS: SlotId[] = ['hlava', 'trup', 'pesti', 'nohy', 'srdce', 'sem', 'pojivo', 'druh'];
 export const SLOTN: Record<SlotId, string> = { hlava: 'Hlava', trup: 'Trup', pesti: 'Pěsti', nohy: 'Nohy', srdce: 'Srdce', sem: 'Šém', pojivo: 'Pojivo', druh: 'Společník' };
-export interface Base { id: string; slot: SlotId; set?: string; n: string; d?: string; flag?: string; min?: Rar; mesh?: string; region: number; abil?: string; weapon?: string; heart?: number; /** kind of the companion */ pal?: string; /** what it gives by itself */ add?: Partial<Record<keyof Stats, number>>; words?: Record<string, number> }
+export interface Base { id: string; slot: SlotId; /** style it belongs to, and which of its four sets */ set?: string; t?: Tier; n: string; d?: string; flag?: string; min?: Rar; mesh?: string; region: number; abil?: string; weapon?: string; heart?: number; /** kind of the companion */ pal?: string; /** what it gives by itself */ add?: Partial<Record<keyof Stats, number>>; words?: Record<string, number> }
 const B: Base[] = [
   { id: 'hlava_hlina', slot: 'hlava', n: 'Hliněná hlava', region: 0 }, { id: 'trup_hlina', slot: 'trup', n: 'Hliněný trup', region: 0 }, { id: 'pesti_hlina', slot: 'pesti', n: 'Hliněné pěsti', region: 0, weapon: 'hlina' }, { id: 'nohy_hlina', slot: 'nohy', n: 'Hliněné nohy', region: 0 }, { id: 'srdce_hlina', slot: 'srdce', n: 'Žhavý uhlík', region: 0, abil: 'balvan' }, { id: 'sem_hlina', slot: 'sem', n: 'První šém', region: 0, abil: 'hlina' }, { id: 'poj_hlina', slot: 'pojivo', n: 'Obyčejný jíl', region: 0, d: 'Drží tě pohromadě. Nic víc.' },
 ];
-for (const S of Object.values(SETS)) (['hlava', 'trup', 'pesti', 'nohy', 'srdce'] as const).forEach((sl, i) => B.push({ id: `${sl}_${S.id}`, slot: sl, set: S.id, n: S.names[i], region: S.region, ...(sl === 'pesti' ? { weapon: S.id } : sl === 'srdce' ? { abil: S.id === 'zrcadlo' ? 'zrcadlo_' : S.id, heart: S.heart } : {}) }));
+for (const S of Object.values(SETS)) for (const t of TIERS) (['hlava', 'trup', 'pesti', 'nohy', 'srdce'] as const).forEach((sl, i) => B.push({ id: `${sl}_${S.id}${t}`, slot: sl, set: S.id, t, n: S.names[t][i], region: TREG[t], ...(sl === 'pesti' ? { weapon: S.id } : sl === 'srdce' ? { abil: S.id === 'zrcadlo' ? 'zrcadlo_' : S.id, heart: S.heart } : {}) }));
 B.push(...KUSY);
 /** Scrolls: found anywhere, better ones deeper. */
 for (const [id, n, region, min] of [['kruh', 'Šém kruhu', 0, 0], ['zvon', 'Šém zvonu', 0, 0], ['dopad', 'Šém pádu', 1, 0], ['vyhen', 'Šém výhně', 1, 0], ['vir', 'Šém víru', 2, 1], ['zaval', 'Šém závalu', 3, 1], ['permonici', 'Šém permoníků', 4, 1], ['emet', 'Šém pravdy', 5, 3], ['prach', 'Šém prachu', 0, 0], ['magnet', 'Šém magnetu', 1, 0], ['koreny', 'Šém kořenů', 2, 0], ['vez', 'Šém věže', 3, 1], ['trny', 'Šém trnů', 3, 0], ['pramen', 'Šém pramene', 4, 1], ['ohnivak', 'Šém ohnivého běhu', 6, 1]] as const) B.push({ id: 'sem_' + id, slot: 'sem', n, region, abil: id, min });
@@ -57,7 +57,9 @@ const POOL: Record<SlotId, string[]> = { hlava: ['dmg', 'crit', 'critd', 'luck',
 export interface Item { id: number; k: string; r: Rar; lv: number; a: [string, number][]; n?: number }
 export const RMUL = [1, 1.25, 1.55, 1.9, 2.4], AN = [1, 2, 3, 4, 5];
 export const lvCap = (r: Rar): number => 10 * (r + 1);
-export const power = (i: Item): number => Math.round((10 + 4 * i.lv) * RMUL[i.r]);
+/** Better sets are made of better stuff; relics are as good as the work of a master. */
+export const grade = (k: string): number => TMUL[BASES[k].t ?? (k.startsWith('u_') ? 3 : 2)];
+export const power = (i: Item): number => Math.round((10 + 4 * i.lv) * RMUL[i.r] * grade(i.k));
 export const affVal = (i: Item, k: string, roll: number): number => { const A = AFF[k], v = lerp(A.lo, A.hi, roll) * (0.6 + 0.4 * RMUL[i.r]) * (1 + 0.028 * (i.lv - 1)); return A.flat ? Math.max(1, Math.round(v * 0.75)) : v; };
 export const affText = (i: Item, k: string, roll: number): [string, string] => { const A = AFF[k], v = affVal(i, k, roll); if (A.flat) return [`+${v}`, bodies(v)]; return [`${A.neg ? '−' : '+'}${v < 10 ? (Math.round(v * 10) / 10).toLocaleString('cs') : Math.round(v)}\u00a0%`, A.n]; };
 /** 1 kus, 2 kusy, 5 kusů těla */
@@ -67,10 +69,13 @@ export function main(i: Item): { k: keyof Stats; v: number; t: string; n: string
 export function roll(R: Rng, k: string, r: Rar, lv = 1): Item { const b = BASES[k], P = POOL[b.slot].slice(), a: [string, number][] = []; r = Math.max(r, b.min ?? 0) as Rar; while (a.length < AN[r] && P.length) { const i = R.int(P.length); a.push([P[i], Math.round(R.next() * 100) / 100]); P.splice(i, 1); } return { id: 0, k, r, lv: clamp(lv, 1, lvCap(r)), a, n: 1 }; }
 /** A Mastery piece counts twice. */
 export const setCount = (i: Item): number => (i.r === 4 ? 2 : 1);
+/** In which of the four sets he holds the gifts of a style: each is as good as the weakest of the pieces it needs. */
+export function degrees(on: (Item | null)[], id: string): Record<Cnt, number> { const T: number[] = []; for (const i of on) if (i && BASES[i.k].set === id) for (let n = 0; n < setCount(i); n++) T.push(BASES[i.k].t!); T.sort((a, b) => b - a); return { 2: T[1] ?? 0, 4: T[3] ?? 0, 5: T[4] ?? 0 }; }
 /** Everything he wears together. `perm` comes from the workshop. */
 export function loadout(on: (Item | null)[], perm: Partial<Record<keyof Stats, number>> = {}, clay = 14): Load {
-  const L: Load = { add: { ...perm }, weapon: 'hlina', sem: 'hlina', srdce: 'balvan', sets: {}, uni: [], clay, words: {}, look: {}, znaky: [], druh: '' }, add = (k: keyof Stats, v: number): void => { L.add[k] = (L.add[k] ?? 0) + v; }; for (const i of on) { if (!i) continue; const b = BASES[i.k]; L.look![b.slot] = [i.k, i.r]; for (const m of main(i)) add(m.k, m.v); for (const [k, q] of i.a) { const A = AFF[k], v = affVal(i, k, q); add(A.k, A.flat ? v : (A.neg ? -v : v) / 100); } if (b.set) L.sets[b.set] = (L.sets[b.set] ?? 0) + setCount(i); if (b.weapon) L.weapon = b.weapon; if (b.abil) { if (b.slot === 'sem') L.sem = b.abil; else L.srdce = b.abil; } if (b.flag) L.uni.push(b.flag); for (const k in b.add) add(k as keyof Stats, b.add[k as keyof Stats]!); for (const k in b.words) L.words[k] = (L.words[k] ?? 0) + b.words[k]; if (b.pal) L.druh = b.pal; if (b.pal === 'kocour') add('luck', 0.12); }
-  for (const s in L.sets) for (const [n, q] of [[2, SETS[s].two], [4, SETS[s].four], [5, SETS[s].five]] as const) if (L.sets[s] >= n) { for (const k in q.add) add(k as keyof Stats, q.add[k as keyof Stats]!); for (const k in q.words) L.words[k] = (L.words[k] ?? 0) + q.words[k]; if (q.flag) L.uni.push(q.flag); } return L;
+  const L: Load = { add: { ...perm }, weapon: 'hlina', sem: 'hlina', srdce: 'balvan', sets: {}, deg: {}, uni: [], clay, words: {}, look: {}, znaky: [], druh: '' }, add = (k: keyof Stats, v: number): void => { L.add[k] = (L.add[k] ?? 0) + v; }, word = (k: string, n: number): void => { L.words[k] = (L.words[k] ?? 0) + n; };
+  for (const i of on) { if (!i) continue; const b = BASES[i.k]; L.look![b.slot] = [i.k, i.r]; for (const m of main(i)) add(m.k, m.v); for (const [k, q] of i.a) { const A = AFF[k], v = affVal(i, k, q); add(A.k, A.flat ? v : (A.neg ? -v : v) / 100); } if (b.set) L.sets[b.set] = (L.sets[b.set] ?? 0) + setCount(i); if (b.weapon) L.weapon = b.weapon; if (b.abil) { if (b.slot === 'sem') L.sem = b.abil; else L.srdce = b.abil; } if (b.flag) L.uni.push(b.flag); for (const k in b.add) add(k as keyof Stats, b.add[k as keyof Stats]!); for (const k in b.words) word(k, b.words[k]); if (b.pal) L.druh = b.pal; if (b.pal === 'kocour') add('luck', 0.12); }
+  for (const s in L.sets) { const D = degrees(on, s); for (const n of CNT) { const d = D[n]; if (!d) continue; const G = SETS[s].gift[n], use = (e: Eff): void => { for (const [k, i, c, q] of e.add) add(k, i < 0 ? c : (q * G.v[i][d - 1]) / 100); for (const [k, l] of e.words) word(k, l[d - 1]); }; L.uni.push(s + n); L.deg![s + n] = d; use(G.eff); if (d >= G.at) use(G.peff); } } return L;
 }
 export const totalPower = (on: (Item | null)[]): number => on.reduce((a, i) => a + (i ? power(i) : 0), 0);
 /** Strength that makes a mission at this hour fair. */
@@ -85,13 +90,15 @@ export const missionLuck = (m: Mission): number => 1 + 0.06 * (m.hour - 1) + (m.
 export interface Chance { k: string; p: number }
 const hsh = (n: number): number => { const R = new Rng(n); return R.next(); };
 const PARTS = ['hlava', 'trup', 'pesti', 'nohy', 'srdce'];
+/** Which of the four sets drop at this hour; `u` is chance. */
+export const tierAt = (h: number, u: number): Tier => (h < 2 ? 1 : h < 3 ? (u < 0.55 ? 2 : 1) : h < 6 ? 2 : h < 8 ? (u < 0.5 ? 3 : 2) : h < 12 ? 3 : u < (h < 15 ? 0.2 : 0.34) ? 4 : 3);
 /** Which sets a mission gives: known from its offer, otherwise from its number. */
-export const setsOf = (m: Mission): string[] => { if (m.sets?.length) return m.sets; const L = REG_SETS[m.region] ?? REG_SETS[Math.floor(hsh(m.seed + 7) * 7)], i = Math.floor(hsh(m.seed + 11) * L.length), j = (i + 1 + Math.floor(hsh(m.seed + 13) * (L.length - 1))) % L.length; return L.length > 1 ? [L[i], L[j]] : L; };
+export const setsOf = (m: Mission): string[] => { const S = (m.sets ?? []).filter(k => SADY[k]); if (S.length) return S; const L = REG_SETS[m.region] ?? REG_SETS[0], i = Math.floor(hsh(m.seed + 11) * L.length), j = (i + 1 + Math.floor(hsh(m.seed + 13) * (L.length - 1))) % L.length; return [L[i] + tierAt(m.hour, hsh(m.seed + 7)), L[j] + tierAt(m.hour, hsh(m.seed + 8))]; };
 /** Items this very mission can give, with the chance of each. Known before setting out. */
 export function dropTable(m: Mission): Chance[] {
-  const S = setsOf(m), my = REG_MYTH[m.region], lov = m.kind === 'lov', deep = m.kind === 'propast', a = Math.floor(hsh(m.seed) * 5), len = deep ? 1 : m.floors <= 3 ? 0.62 : m.floors <= 5 ? 1 : 1.6, hr = 1 + 0.02 * (m.hour - 1), o: Chance[] = [], add = (k: string, p: number): void => { if (!o.some(c => c.k === k)) o.push({ k, p: Math.min(0.9, p * len * hr) }); };
+  const S = setsOf(m), my = REG_SETS[m.region], lov = m.kind === 'lov', deep = m.kind === 'propast', a = Math.floor(hsh(m.seed) * 5), len = deep ? 1 : m.floors <= 3 ? 0.62 : m.floors <= 5 ? 1 : 1.6, hr = 1 + 0.02 * (m.hour - 1), o: Chance[] = [], add = (k: string, p: number): void => { if (!o.some(c => c.k === k)) o.push({ k, p: Math.min(0.9, p * len * hr) }); };
   S.forEach((s, i) => { const f = (a + i * 2 + Math.floor(hsh(m.seed + 1 + i) * 2)) % 5; add(`${PARTS[f]}_${s}`, i ? 0.34 : 0.4); if (!i && m.floors > 3) add(`${PARTS[(f + 1 + Math.floor(hsh(m.seed + 9) * 3)) % 5]}_${s}`, 0.24); });
-  if (my && (m.myth || lov || deep)) add(`${PARTS[Math.floor(hsh(m.seed + 3) * 5)]}_${my}`, lov ? 0.34 : 0.18);
+  /* lords keep something better than what lies around at this hour */ if (m.myth || lov || deep) add(`${PARTS[Math.floor(hsh(m.seed + 3) * 5)]}_${my[Math.floor(hsh(m.seed + 5) * my.length)]}${Math.min(4, tierAt(m.hour, 1) + 1)}`, lov ? 0.36 : 0.16);
   const K = KUSY.filter(q => q.region <= m.region); add(K[Math.floor(hsh(m.seed + 21) * K.length)].id, 0.34); const T = LOOSE.filter(q => q.region <= m.region); for (let i = 0; i < (m.floors > 5 ? 2 : 1) && T.length; i++) add(T.splice(Math.floor(hsh(m.seed + 2 + i * 5) * T.length), 1)[0].id, 0.2);
   const U = B.filter(q => q.id.startsWith('u_') && q.region === m.region); if (U.length && (lov || deep)) o.push({ k: U[Math.floor(hsh(m.seed + 4) * U.length)].id, p: Math.min(0.6, 0.14 * hr) }); return o;
 }
